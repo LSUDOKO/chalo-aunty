@@ -1,1 +1,1 @@
-{"name":"Chalo Aunty","short_name":"Chalo Aunty","start_url":"/","display":"standalone","background_color":"#f6d9a6","theme_color":"#f6d9a6","icons":[{"src":"/icon.svg","sizes":"any","type":"image/svg+xml"}]}
+{"name":"Chalo Aunty","short_name":"Chalo Aunty","description":"A walking coach who gossips","start_url":"/?app","display":"standalone","orientation":"portrait","background_color":"#140c1e","theme_color":"#140c1e","icons":[{"src":"/icon-512.png","sizes":"512x512","type":"image/png","purpose":"any maskable"},{"src":"/icon.svg","sizes":"any","type":"image/svg+xml"}]}
