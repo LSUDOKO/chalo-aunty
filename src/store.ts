@@ -1,12 +1,13 @@
 import type { Lang } from "./data/languages";
+import { pocket } from "./pocket";
 import { HARD_LIMIT, type Take, type Zone } from "./engine/breath";
 
 /** Kept only in this browser. No recordings, only word gaps and a short summary of each walk. */
 export type PastWalk = { at: number; lang: Lang; seconds: number; right: number; zones: (Zone | null)[]; last: string };
-export type Saved = { lang: Lang; limit: number; turn: number; consent: boolean; bases: Partial<Record<Lang, { index: number; at: number; take: Take }>>; walks: PastWalk[] };
+export type Saved = { lang: Lang; /** Buttons in Aunty's language too. */ own: boolean; /** Minutes after midnight, -1 for never. */ remind: number; limit: number; turn: number; consent: boolean; bases: Partial<Record<Lang, { index: number; at: number; take: Take }>>; walks: PastWalk[] };
 
 const KEY = "chalo-aunty";
-const fresh = (): Saved => ({ lang: "hi-IN", limit: HARD_LIMIT, turn: 0, consent: false, bases: {}, walks: [] });
+const fresh = (): Saved => ({ lang: "hi-IN", own: !!pocket, remind: -1, limit: HARD_LIMIT, turn: 0, consent: false, bases: {}, walks: [] });
 export function load(): Saved {
   try { return { ...fresh(), ...JSON.parse(localStorage.getItem(KEY) ?? "{}") }; } catch { return fresh(); }
 }

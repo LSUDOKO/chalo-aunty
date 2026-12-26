@@ -1,92 +1,149 @@
 import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useLayoutEffect, useRef, useState } from "react";
+import { EPISODES } from "../data/episodes";
 import { VOICES, type Lang } from "../data/languages";
+import { episodeWords, sayIn } from "../data/words";
 import speech from "../data/speech.json";
 import type { Break } from "../engine/breath";
-import { thisWeek, type Saved } from "../store";
+import type { Saved } from "../store";
 import type { Kind } from "./App";
-import { Sentence } from "./Sentence";
+import { calm, Sentence } from "./Sentence";
+import { Week } from "./Week";
 
-const PACES: { name: string; says: "easy" | "right" | "hard" | null; at: number[] }[] = [
-  { name: "Sitting", says: null, at: [] },
-  { name: "Strolling", says: "easy", at: [] },
-  { name: "Brisk", says: "right", at: [0.5] },
-  { name: "Too fast", says: "hard", at: [0.2, 0.42, 0.62, 0.82] },
+gsap.registerPlugin(ScrollTrigger);
+const PACES: { name: string; says: "easy" | "right" | "hard" | null; pose: string; at: number[] }[] = [
+  { name: "Sitting", says: null, pose: "gate", at: [] },
+  { name: "Strolling", says: "easy", pose: "faster", at: [] },
+  { name: "Working", says: "right", pose: "whisper", at: [0.5] },
+  { name: "Too fast", says: "hard", pose: "slow", at: [0.2, 0.42, 0.62, 0.82] },
 ];
+const STEPS = [
+  ["Sit", "Aunty tells you one juicy sentence. You say it back twice, sitting down. That is your normal."],
+  ["Walk", "She opens tonight's episode and chats with you in your language. Talk back, or just listen."],
+  ["Say it again", "Every couple of minutes she asks for the sentence. Sarvam times every word."],
+  ["Hear your pace", "New pauses mean harder work. She says walk faster, stay here, or slow down."],
+];
+const EVENINGS = EPISODES.map((_, i) => episodeWords(sayIn("en-IN"), i));
+const APK = "https://github.com/LSUDOKO/chalo-aunty/releases/latest/download/chalo-aunty.apk";
 
-export function Home({ saved, keep, onPick, onForget }: { saved: Saved; keep(p: Partial<Saved>): void; onPick(k: Kind): void; onForget(): void }) {
-  const hero = useRef<HTMLElement>(null);
+export function Home({ saved, keep, onPick }: { saved: Saved; keep(p: Partial<Saved>): void; onPick(k: Kind): void }) {
+  const root = useRef<HTMLDivElement>(null), touched = useRef(false);
   const [pace, setPace] = useState(0);
   const p = PACES[pace]!;
   const text = speech[saved.lang].sentences[0]!;
   const count = text.split(" ").length;
   const breaks: Break[] = p.at.map((f, i) => ({ after: Math.round(f * (count - 2)), seconds: 0.5 + (i % 3) * 0.15 }));
-  const week = thisWeek(saved.walks);
-  const right = Math.round(week.reduce((s, w) => s + w.right, 0) / 60);
+  const choose = (n: number) => { touched.current = true; setPace(n); };
 
-  // One moment on arrival: the headline runs out of breath.
   useLayoutEffect(() => {
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const ctx = gsap.context(() => {
-      gsap.timeline({ delay: 0.5 })
-        .fromTo("h1 i", { width: 0 }, { width: "0.42em", duration: 0.9, ease: "elastic.out(1, 0.5)", stagger: 0.32 })
-        .from("h1 i u", { scale: 0, duration: 0.5, ease: "back.out(3)", stagger: 0.32 }, 0.15);
-    }, hero);
+      // The sentence tears a little more with every bit of scroll, until you take the slider yourself.
+      ScrollTrigger.create({ trigger: ".demo", start: "top 65%", end: "bottom 75%", onUpdate: (s) => { if (!touched.current) setPace(Math.min(3, Math.floor(s.progress * 4))); } });
+      if (calm()) return;
+      gsap.timeline({ defaults: { ease: "power3.out" } })
+        .from(".hero-art", { xPercent: 22, duration: 1.1, ease: "expo.out" })
+        .from(".hero-aunty", { x: 160, opacity: 0, duration: 0.9, ease: "back.out(1.3)" }, 0.35)
+        .from(".hero h1 span", { yPercent: 70, opacity: 0, duration: 0.8, stagger: 0.12 }, 0.1)
+        .from(".hero .lead, .hero .row, .hero .speaks", { y: 22, opacity: 0, duration: 0.6, stagger: 0.09 }, 0.5);
+      gsap.to(".hero-art img", { yPercent: 7, ease: "none", scrollTrigger: { trigger: ".hero", start: "top top", end: "bottom top", scrub: true } });
+      gsap.from(".steps-line li", { opacity: 0.4, stagger: 0.5, ease: "none", scrollTrigger: { trigger: ".steps-line", start: "top 85%", end: "top 40%", scrub: true } });
+      gsap.from(".phone-frame", { y: 90, rotate: 7, ease: "none", scrollTrigger: { trigger: ".pocket", start: "top bottom", end: "center center", scrub: true } });
+    }, root);
     return () => ctx.revert();
   }, []);
 
   return (
-    <>
-      <section className="hero" ref={hero}>
-        <header><strong className="mark"><img src="/icon.svg" alt="" width="34" height="34" />Chalo Aunty</strong></header>
-        <h1 aria-label="Aunty can hear you run out of breath">
-          Aunty can<br />hear you<i><u /></i> run<br />out<i><u /></i> of<i><u /></i> breath
-        </h1>
-        <p className="lead">Walk with her gossip in your ears. She makes you repeat one juicy sentence, hears where your breath breaks it, and tells you to speed up, stay, or slow down.</p>
-        <div className="glass start">
-          <label htmlFor="lang">Aunty speaks</label>
-          <select id="lang" value={saved.lang} onChange={(e) => keep({ lang: e.target.value as Lang })}>
-            {Object.entries(VOICES).map(([code, v]) => <option key={code} value={code} lang={code}>{v.name}</option>)}
-          </select>
-          <button className="go" data-go="walk" onClick={() => onPick("walk")}>Go for a walk</button>
-          <button className="soft" onClick={() => onPick("test")}>Try the two-minute test</button>
-          <button className="link" onClick={() => onPick("example")}>No mic? Hear an example</button>
+    <div ref={root} className="site" lang="en">
+      <header className="nav">
+        <a className="mark" href="#top"><img src="/icon.svg" alt="" width="30" height="30" />chalo aunty</a>
+        <nav><a href="#how">How it works</a><a href="#story">The story</a><a href="#proof">What we know</a><a href="https://github.com/LSUDOKO/chalo-aunty">GitHub</a></nav>
+        <a className="soft small" href="#app">Get the app</a>
+      </header>
+
+      <section className="hero" id="top">
+        <div className="hero-art torn" aria-hidden="true"><div><img src="/art/lane.webp" alt="" /></div></div>
+        <img className="hero-aunty" src="/art/gate.webp" alt="Aunty in a pink saree, yellow cardigan and white sneakers, beckoning you to come along" width="545" height="1000" />
+        <div className="hero-text">
+          <h1><span>chalo</span> <span>aunty</span></h1>
+          <p className="lead">She walks with you after dinner, tells you what the colony is hiding, and hears it in your voice when you run out of breath.</p>
+          <div className="row">
+            <button className="go" onClick={() => onPick("example")}>Hear how she does it</button>
+            <button className="soft" data-go="walk" onClick={() => onPick("walk")}>Start tonight's walk</button>
+          </div>
+          <label className="speaks">Aunty speaks
+            <select value={saved.lang} onChange={(e) => keep({ lang: e.target.value as Lang })}>{Object.entries(VOICES).map(([code, v]) => <option key={code} value={code} lang={code}>{v.name}</option>)}</select>
+          </label>
         </div>
       </section>
 
-      <section className="glass demo" aria-labelledby="demo-title">
-        <h2 id="demo-title">One sentence, four speeds</h2>
-        <p>At rest you say it whole. The harder you work, the more pieces it comes out in. Slide to see it.</p>
+      {saved.walks.length > 0 && <section className="band"><Week saved={saved} /></section>}
+
+      <section className="problem">
+        <div className="torn"><div><img src="/art/walkers.webp" alt="Aunty whispers gossip to a woman walking beside her in a park at night" width="1500" height="1000" loading="lazy" /></div></div>
+        <div className="words">
+          <h2>“Walk briskly,” says the doctor. Nobody says what brisk feels like.</h2>
+          <p>A step counter knows how many steps. It does not know how hard they were for you. Your voice does: when the work gets hard, sentences come out in pieces.</p>
+          <dl>
+            <div><dt>49%</dt><dd>of adults in India were not active enough in 2022</dd></div>
+            <div><dt>57%</dt><dd>of women in India were not active enough in 2022</dd></div>
+          </dl>
+          <p className="source">World Health Organization, <a href="https://cdn.who.int/media/docs/default-source/searo/pa-factsheet2024/pa-factsheet-_india2024.pdf">India physical activity factsheet 2024</a>. Modelled estimates.</p>
+        </div>
+      </section>
+
+      <section className="demo" aria-labelledby="demo-title">
+        <div className="words">
+          <h2 id="demo-title">One sentence. Your breath tears it.</h2>
+          <p>Drag the slider. The harder you work, the more pieces the sentence comes out in.</p>
+        </div>
         <Sentence text={text} breaks={breaks} lang={saved.lang} />
-        <input type="range" min="0" max="3" step="1" value={pace} aria-label="How hard you are walking" aria-valuetext={p.name} onChange={(e) => setPace(Number(e.target.value))} />
-        <div className="paces">{PACES.map((x, i) => <button key={x.name} aria-pressed={i === pace} onClick={() => setPace(i)}>{x.name}</button>)}</div>
-        <p className="says" aria-live="polite">{p.says ? <><span lang={saved.lang}>{speech[saved.lang].lines[p.says]}</span>{saved.lang !== "en-IN" && <small>{speech["en-IN"].lines[p.says]}</small>}</> : "This is your normal. Aunty learns it before your first walk."}</p>
-      </section>
-
-      {saved.walks.length > 0 && (
-        <section className="glass week">
-          <img src="/art/uncle.webp" alt="" width="420" height="420" loading="lazy" />
+        <div className="demo-foot">
+          <img src={`/art/${p.pose}.webp`} alt="" key={p.pose} />
           <div>
-            <h2>{right} {right === 1 ? "minute" : "minutes"} at the right speed this week</h2>
-            <p>From {week.length} {week.length === 1 ? "walk" : "walks"}. The World Health Organization suggests at least 150 minutes of moderate activity a week for adults.</p>
-            <ol>{saved.walks.slice(0, 5).map((w) => (
-              <li key={w.at}>
-                <time>{new Date(w.at).toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short" })}</time>
-                <span className="dots">{w.zones.map((z, i) => <i key={i} data-zone={z ?? "none"} />)}</span>
-                <span>{Math.round(w.seconds / 60)} min</span>
-              </li>))}
-            </ol>
-            <button className="link" onClick={() => confirm("Delete your walks and your resting voice timings from this browser?") && onForget()}>Delete everything Aunty remembers</button>
+            <input type="range" min="0" max="3" step="1" value={pace} aria-label="How hard you are walking" aria-valuetext={p.name} onChange={(e) => choose(Number(e.target.value))} />
+            <div className="paces">{PACES.map((x, i) => <button key={x.name} aria-pressed={i === pace} onClick={() => choose(i)}>{x.name}</button>)}</div>
+            <p className="says" aria-live="polite">{p.says ? <><span lang={saved.lang}>{speech[saved.lang].lines[p.says]}</span>{saved.lang !== "en-IN" && <small>{speech["en-IN"].lines[p.says]}</small>}</> : "This is your normal. Aunty learns it before your first walk."}</p>
+            <p className="source">This slider is a drawing of the idea. <button className="link" onClick={() => onPick("example")}>Hear the real reading</button></p>
           </div>
-        </section>
-      )}
-
-      <section className="notes">
-        <div><h2>Where the idea comes from</h2><p>It is inspired by the talk test: if you can talk but not sing, the effort is moderate, and if you manage only a few words before a breath, it is vigorous. Aunty looks for new pauses in your sentence, using Sarvam's word timings and your own resting voice.</p></div>
-        <div><h2>What she cannot do</h2><p>She is not a medical device and cannot find illness. She hears pauses, not lungs, so a forgotten word can fool her, and so can wind or traffic. If you have a heart or lung condition, ask your doctor first.</p></div>
-        <div><h2>What happens to your voice</h2><p>Each clip goes to Sarvam to be turned into words and timings. Chalo Aunty never saves the recording. Your walk history stays in this browser.</p></div>
+        </div>
       </section>
-      <footer><a href="https://github.com/LSUDOKO/chalo-aunty">Source on GitHub</a><span>Built on Sarvam: Saaras, Bulbul, Sarvam 105B and Prism</span></footer>
-    </>
+
+      <section className="how" id="how">
+        <h2>A walk with her goes like this</h2>
+        <ol className="steps-line">{STEPS.map(([t, d]) => <li key={t}><h3>{t}</h3><p>{d}</p></li>)}</ol>
+      </section>
+
+      <section className="story" id="story">
+        <div className="words"><h2>Seven evenings, one secret</h2><p>Someone in the colony is hiding something. Each walk is one episode, and Aunty always stops at the best part. You find out tomorrow, if you come.</p></div>
+        <ol tabIndex={0} aria-label="The seven episodes">{EVENINGS.map((e, i) => <li key={e.title}><img src={`/art/ep${i + 1}.webp`} alt="" width="720" height="720" loading="lazy" /><h3>{e.title}</h3><p>{e.hook}</p></li>)}</ol>
+      </section>
+
+      <section className="pocket" id="app">
+        <div className="words">
+          <h2>Phone in your pocket, screen off</h2>
+          <p>The Android app keeps Aunty talking and listening when the screen goes dark. She can remind you every evening at the time you choose.</p>
+          <div className="row"><a className="go" href={APK}>Download for Android</a><button className="soft" onClick={() => onPick("test")}>Try the two-minute test here</button></div>
+          <p className="source">Android 10 or newer. It is not on the Play Store, so your phone will ask before installing. On an iPhone, use this page and keep the screen on.</p>
+        </div>
+        <div className="phone-frame"><img src="/art/phone.webp" alt="The app on a phone: tonight's episode, a choice of minutes and a start button" width="540" height="1170" loading="lazy" /></div>
+      </section>
+
+      <section className="proof" id="proof">
+        <h2>What we know, and what we do not</h2>
+        <ul>
+          <li><strong>97 of 99</strong><p>breaths found, when we cut silences into computer voices in 11 languages and added street noise.</p></li>
+          <li><strong>0 of 33</strong><p>clips without added breaths gave a false one, in the same test.</p></li>
+          <li><strong>Not yet</strong><p>measured on real people out of breath. That is the next step, and until then her advice is a guess about pace.</p></li>
+        </ul>
+        <div className="notes">
+          <div><h3>Where the idea comes from</h3><p>The talk test: if you can talk but not sing, the effort is moderate. If you manage only a few words before a breath, <a href="https://www.cdc.gov/physical-activity-basics/measuring/index.html">it is vigorous</a>. Aunty is inspired by it. She is not a clinical version of it.</p></div>
+          <div><h3>What she cannot do</h3><p>She is not a medical device and cannot find illness. She hears pauses, not lungs, so a forgotten word, wind or traffic can fool her. If you have a heart or lung condition, ask your doctor first.</p></div>
+          <div><h3>What happens to your voice</h3><p>Each clip goes to Sarvam to be turned into words and times. Chalo Aunty does not keep the recording. Your walks stay on your phone.</p></div>
+        </div>
+      </section>
+
+      <footer><span className="mark">chalo aunty</span><span>Built on Sarvam: Saaras hears, Bulbul speaks, Sarvam 105B gossips, Prism listens for trouble.</span></footer>
+    </div>
   );
 }
