@@ -1,0 +1,113 @@
+/** Turns Saaras word times into "where did your breath break the sentence". No I/O here. */
+
+export type Word = { text: string; start: number | null; end: number | null };
+/** gaps[i] is the silence after target word i in seconds, or null when we cannot know it. */
+export type Take = { gaps: (number | null)[]; coverage: number; finished: boolean; seconds: number };
+export type Zone = "easy" | "right" | "hard";
+export type Break = { after: number; seconds: number };
+export type Reading =
+  | { ok: true; zone: Zone; breaks: Break[]; perTen: number; seconds: number; coverage: number }
+  | { ok: false; coverage: number };
+
+/** A silence counts as a breath when it is this long, and this much longer than at rest. */
+export const MIN_GAP = 0.3;
+export const MIN_EXTRA = 0.25;
+/** Below this share of the sentence heard, we ask again instead of guessing. */
+export const MIN_COVERAGE = 0.6;
+/** "Walk faster" needs stronger proof: nearly every word heard, right up to the end. */
+export const EASY_COVERAGE = 0.85;
+/** More breaks than this per ten seconds of resting speech means "slow down". */
+export const HARD_LIMIT = 2.5;
+
+export const tokens = (s: string): string[] =>
+  s.toLowerCase().replace(/['’‘]/g, "").replace(/[^\p{L}\p{M}\p{N}\u200c\u200d]+/gu, " ").trim().split(/\s+/).filter(Boolean);
+
+function similarity(a: string, b: string): number {
+  if (a === b) return 1;
+  let row = Array.from({ length: b.length + 1 }, (_, i) => i);
+  for (let i = 1; i <= a.length; i++) {
+    const next = [i];
+    for (let j = 1; j <= b.length; j++)
+      next[j] = Math.min(row[j]! + 1, next[j - 1]! + 1, row[j - 1]! + (a[i - 1] === b[j - 1] ? 0 : 1));
+    row = next;
+  }
+  return 1 - row[b.length]! / Math.max(a.length, b.length);
+}
+
+/** For each heard word, the index of the target word it matches, or -1. Order is kept. */
+function align(target: string[], heard: string[]): number[] {
+  const T = target.length, H = heard.length;
+  const sim = heard.map((h) => target.map((t) => { const s = similarity(h, t); return s >= 0.5 ? s : -1; }));
+  const best = Array.from({ length: H + 1 }, () => new Array<number>(T + 1).fill(0));
+  for (let h = 1; h <= H; h++)
+    for (let t = 1; t <= T; t++)
+      best[h]![t] = Math.max(best[h - 1]![t]!, best[h]![t - 1]!, best[h - 1]![t - 1]! + sim[h - 1]![t - 1]!);
+  const out = new Array<number>(H).fill(-1);
+  for (let h = H, t = T; h > 0 && t > 0; ) {
+    const s = sim[h - 1]![t - 1]!;
+    if (s > 0 && best[h]![t] === best[h - 1]![t - 1]! + s) { out[h - 1] = t - 1; h--; t--; }
+    else if (best[h]![t] === best[h - 1]![t]) h--;
+    else t--;
+  }
+  return out;
+}
+
+export function readTake(sentence: string, words: Word[]): Take {
+  const target = tokens(sentence);
+  const heard = words.flatMap((w) => tokens(w.text).map((text) => ({ text, start: w.start, end: w.end })));
+  const match = align(target, heard.map((w) => w.text));
+  const gaps = new Array<number | null>(target.length).fill(null);
+  let last = -1; // index in `heard` of the previous word that matched the sentence
+  heard.forEach((_, i) => {
+    if (match[i]! < 0) return;
+    // A silence is only known when the next word of the sentence was heard too. Measuring
+    // across a word Saaras dropped would turn that word into a breath.
+    if (last >= 0 && match[i] === match[last]! + 1) {
+      let gap: number | null = 0;
+      for (let j = last; j < i; j++) {
+        const end = heard[j]!.end, start = heard[j + 1]!.start;
+        gap = gap === null || end === null || start === null ? null : Math.max(gap, start - end);
+      }
+      gaps[match[last]!] = gap;
+    }
+    last = i;
+  });
+  const timed = words.filter((w) => w.start !== null && w.end !== null);
+  return {
+    gaps,
+    coverage: target.length ? match.filter((m) => m >= 0).length / target.length : 0,
+    finished: last >= 0 && match[last]! >= target.length - 2,
+    seconds: timed.length ? timed.at(-1)!.end! - timed[0]!.start! : 0,
+  };
+}
+
+/** Several resting takes become one baseline: the longest natural pause at each spot. */
+export function baseline(takes: Take[]): Take {
+  return {
+    gaps: takes[0]!.gaps.map((_, i) => takes.reduce<number | null>((m, t) => {
+      const g = t.gaps[i] ?? null;
+      return g === null ? m : Math.max(m ?? 0, g);
+    }, null)),
+    coverage: Math.min(...takes.map((t) => t.coverage)),
+    finished: takes.every((t) => t.finished),
+    seconds: takes.reduce((s, t) => s + t.seconds, 0) / takes.length,
+  };
+}
+
+/** A resting take we can trust as a baseline. */
+export const usable = (t: Take): boolean => t.finished && t.coverage >= EASY_COVERAGE;
+
+export function compare(rest: Take, now: Take, hardLimit = HARD_LIMIT): Reading {
+  if (now.coverage < MIN_COVERAGE || rest.seconds <= 0) return { ok: false, coverage: now.coverage };
+  const breaks = now.gaps.flatMap((gap, after) =>
+    gap !== null && gap >= MIN_GAP && gap - (rest.gaps[after] ?? 0) >= MIN_EXTRA ? [{ after, seconds: gap }] : []);
+  // No breaks in half a sentence is not "easy": the speaker may have run out of air.
+  if (breaks.length === 0 && !usable(now)) return { ok: false, coverage: now.coverage };
+  const perTen = (breaks.length * 10) / rest.seconds;
+  const zone: Zone = breaks.length === 0 ? "easy" : perTen > hardLimit ? "hard" : "right";
+  return { ok: true, zone, breaks, perTen, seconds: now.seconds, coverage: now.coverage };
+}
+
+/** "That felt easier / harder than she said" nudges the personal limit, within bounds. */
+export const nudge = (limit: number, felt: "easier" | "harder"): number =>
+  Math.min(4, Math.max(1.2, limit + (felt === "easier" ? 0.5 : -0.5)));
