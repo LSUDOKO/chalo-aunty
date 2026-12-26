@@ -1,7 +1,11 @@
 -- Merging decision tree log ---
+provider#app.chaloaunty.VoiceNote
+INJECTED from /home/arpit/Desktop/chalo-aunty/android/app/src/main/AndroidManifest.xml:31:9-151
+	android:authorities
+		INJECTED from /home/arpit/Desktop/chalo-aunty/android/app/src/main/AndroidManifest.xml
 manifest
-ADDED from /home/arpit/Desktop/chalo-aunty/android/app/src/main/AndroidManifest.xml:2:1-35:12
-MERGED from /home/arpit/Desktop/chalo-aunty/android/app/src/main/AndroidManifest.xml:2:1-35:12
+ADDED from /home/arpit/Desktop/chalo-aunty/android/app/src/main/AndroidManifest.xml:2:1-36:12
+MERGED from /home/arpit/Desktop/chalo-aunty/android/app/src/main/AndroidManifest.xml:2:1-36:12
 INJECTED from /home/arpit/Desktop/chalo-aunty/android/app/src/debug/AndroidManifest.xml:1:1-132
 INJECTED from /home/arpit/Desktop/chalo-aunty/android/app/src/debug/AndroidManifest.xml:1:1-132
 INJECTED from /home/arpit/Desktop/chalo-aunty/android/app/src/debug/AndroidManifest.xml:1:1-132
@@ -56,9 +60,9 @@ ADDED from /home/arpit/Desktop/chalo-aunty/android/app/src/main/AndroidManifest.
 	android:name
 		ADDED from /home/arpit/Desktop/chalo-aunty/android/app/src/main/AndroidManifest.xml:12:19-61
 application
-ADDED from /home/arpit/Desktop/chalo-aunty/android/app/src/main/AndroidManifest.xml:14:5-34:19
-MERGED from /home/arpit/Desktop/chalo-aunty/android/app/src/main/AndroidManifest.xml:14:5-34:19
-MERGED from /home/arpit/Desktop/chalo-aunty/android/app/src/main/AndroidManifest.xml:14:5-34:19
+ADDED from /home/arpit/Desktop/chalo-aunty/android/app/src/main/AndroidManifest.xml:14:5-35:19
+MERGED from /home/arpit/Desktop/chalo-aunty/android/app/src/main/AndroidManifest.xml:14:5-35:19
+MERGED from /home/arpit/Desktop/chalo-aunty/android/app/src/main/AndroidManifest.xml:14:5-35:19
 INJECTED from /home/arpit/Desktop/chalo-aunty/android/app/src/debug/AndroidManifest.xml:1:70-121
 	android:extractNativeLibs
 		INJECTED from /home/arpit/Desktop/chalo-aunty/android/app/src/debug/AndroidManifest.xml
@@ -108,17 +112,17 @@ ADDED from /home/arpit/Desktop/chalo-aunty/android/app/src/main/AndroidManifest.
 	android:name
 		ADDED from /home/arpit/Desktop/chalo-aunty/android/app/src/main/AndroidManifest.xml:30:18-45
 receiver#app.chaloaunty.Reminder
-ADDED from /home/arpit/Desktop/chalo-aunty/android/app/src/main/AndroidManifest.xml:31:9-33:20
+ADDED from /home/arpit/Desktop/chalo-aunty/android/app/src/main/AndroidManifest.xml:32:9-34:20
 	android:exported
-		ADDED from /home/arpit/Desktop/chalo-aunty/android/app/src/main/AndroidManifest.xml:31:44-68
+		ADDED from /home/arpit/Desktop/chalo-aunty/android/app/src/main/AndroidManifest.xml:32:44-68
 	android:name
-		ADDED from /home/arpit/Desktop/chalo-aunty/android/app/src/main/AndroidManifest.xml:31:19-43
+		ADDED from /home/arpit/Desktop/chalo-aunty/android/app/src/main/AndroidManifest.xml:32:19-43
 intent-filter#action:name:android.intent.action.BOOT_COMPLETED
-ADDED from /home/arpit/Desktop/chalo-aunty/android/app/src/main/AndroidManifest.xml:32:13-106
+ADDED from /home/arpit/Desktop/chalo-aunty/android/app/src/main/AndroidManifest.xml:33:13-106
 action#android.intent.action.BOOT_COMPLETED
-ADDED from /home/arpit/Desktop/chalo-aunty/android/app/src/main/AndroidManifest.xml:32:28-90
+ADDED from /home/arpit/Desktop/chalo-aunty/android/app/src/main/AndroidManifest.xml:33:28-90
 	android:name
-		ADDED from /home/arpit/Desktop/chalo-aunty/android/app/src/main/AndroidManifest.xml:32:36-87
+		ADDED from /home/arpit/Desktop/chalo-aunty/android/app/src/main/AndroidManifest.xml:33:36-87
 uses-sdk
 INJECTED from /home/arpit/Desktop/chalo-aunty/android/app/src/debug/AndroidManifest.xml reason: use-sdk injection requested
 INJECTED from /home/arpit/Desktop/chalo-aunty/android/app/src/debug/AndroidManifest.xml

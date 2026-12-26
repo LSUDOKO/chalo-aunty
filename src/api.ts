@@ -1,5 +1,5 @@
 import type { Lang } from "./data/languages";
-import type { Gossip, Heard } from "./flow";
+import type { Beat, Gossip, Heard } from "./flow";
 
 async function call<T>(path: string, body: BodyInit, type: string, signal?: AbortSignal): Promise<T> {
   let res: Response;
@@ -15,5 +15,9 @@ async function call<T>(path: string, body: BodyInit, type: string, signal?: Abor
 }
 export const listen = (wav: Blob, lang: Lang, sentence?: number, signal?: AbortSignal) =>
   call<Heard>(`/api/listen?lang=${lang}${sentence === undefined ? "" : `&s=${sentence}`}`, wav, "audio/wav", signal);
-export const gossip = (said: string, before: string, lang: Lang, signal?: AbortSignal) =>
-  call<Gossip>(`/api/gossip?lang=${lang}`, JSON.stringify({ said, before }), "application/json", signal);
+export type Scene = { said: string; before: string; episode: number; beat: Beat };
+export const gossip = (scene: Scene, lang: Lang, signal?: AbortSignal) =>
+  call<Gossip>(`/api/gossip?lang=${lang}`, JSON.stringify(scene), "application/json", signal);
+/** Aunty's voice note for the family. */
+export const familyNote = (facts: { minutes: number; walks: number }, lang: Lang) =>
+  call<{ text: string; audio: string }>(`/api/note?lang=${lang}`, JSON.stringify(facts), "application/json");

@@ -48,6 +48,12 @@
             android:exported="false"
             android:foregroundServiceType="microphone|mediaPlayback" />
 
+        <provider
+            android:name="app.chaloaunty.VoiceNote"
+            android:authorities="app.chaloaunty.debug.note"
+            android:exported="false"
+            android:grantUriPermissions="true" />
+
         <receiver
             android:name="app.chaloaunty.Reminder"
             android:exported="false" >

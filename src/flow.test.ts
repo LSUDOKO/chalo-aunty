@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Reading } from "./engine/breath";
-import { Danger, calibrate, minuteTest, timeIn, walk, type Heard, type Io, type Screen } from "./flow";
+import { Danger, calibrate, minuteTest, timeIn, walk, type Beat, type Heard, type Io, type Screen } from "./flow";
 
 const sentence = "कल शाम को शर्मा जी की बेटी नई लाल गाड़ी में बैठकर बाज़ार गई और जलेबी लेकर आई";
 const plan = { index: 0, sentence, limit: 2.4 };
@@ -11,18 +11,18 @@ function heard(gaps: Record<number, number> = {}, keep = 99): Heard {
 }
 function world(answers: (Heard | null | Error)[], gossipSays = "अच्छा") {
   let clock = 0;
-  const played: string[] = [], shown: Screen[] = [];
+  const played: string[] = [], shown: Screen[] = [], beats: Beat[] = [];
   const io: Io = {
     play: async (c) => { played.push(c); clock += 5000; },
     speak: async () => { clock += 8000; },
     record: async (kind) => { clock += 7000; return kind === "chat" || answers[0] === null ? (answers[0] === null && answers.shift(), null) : new Blob(["x"]); },
     listen: async () => { const a = answers.length > 1 ? answers.shift()! : answers[0]!; if (a instanceof Error) throw a; return a!; },
-    gossip: async () => ({ text: gossipSays, audio: "" }),
+    gossip: async (_said, _before, beat) => { beats.push(beat); return { text: gossipSays, audio: "" }; },
     wait: async (ms) => { clock += ms; },
     now: () => clock,
     show: (s) => { shown.push(s); },
   };
-  return { io, played, shown };
+  return { io, played, shown, beats };
 }
 
 describe("the one minute test", () => {
@@ -74,6 +74,13 @@ describe("a walk", () => {
     const w = world([heard(), heard(), heard({ 8: 0.6 })]), seen: number[] = [];
     await walk(w.io, plan, (await calibrate(w.io, plan))!, 6, "", (s) => seen.push(s.checks.length));
     expect(seen.at(-1)).toBeGreaterThanOrEqual(2);
+  });
+  it("tells one episode: opens it once and ends on a cliffhanger", async () => {
+    const w = world([heard()]);
+    await walk(w.io, plan, (await calibrate(w.io, plan))!, 5, "", () => {});
+    expect(w.beats[0]).toBe("open");
+    expect(w.beats.at(-1)).toBe("cliff");
+    expect(w.beats.filter((b) => b !== "middle")).toHaveLength(2);
   });
   it("gives an unclear stretch to no zone", () => {
     const right: Reading = { ok: true, zone: "right", breaks: [], seconds: 5, coverage: 1 };

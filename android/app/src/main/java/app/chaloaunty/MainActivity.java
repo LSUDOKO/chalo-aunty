@@ -9,6 +9,7 @@ import android.graphics.Color;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.util.Base64;
 import android.view.View;
 import android.view.WindowInsets;
 import android.webkit.JavascriptInterface;
@@ -20,6 +21,8 @@ import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.FrameLayout;
+import android.widget.Toast;
+import java.io.IOException;
 
 /** Shows Chalo Aunty and keeps a walk going after the screen goes dark. */
 public class MainActivity extends Activity {
@@ -125,6 +128,13 @@ public class MainActivity extends Activity {
             });
         }
         @JavascriptInterface public void stop() { runOnUiThread(() -> stopService(new Intent(MainActivity.this, WalkService.class))); }
+        @JavascriptInterface public void share(String text, String mp3) {
+            byte[] sound = Base64.decode(mp3, Base64.DEFAULT);
+            runOnUiThread(() -> {
+                try { startActivity(VoiceNote.share(MainActivity.this, text, sound)); }
+                catch (IOException e) { Toast.makeText(MainActivity.this, "Your phone is full, so the note could not be saved.", Toast.LENGTH_LONG).show(); }
+            });
+        }
         /** Minutes after midnight, or -1 for no reminder. */
         @JavascriptInterface public void remind(int minute) {
             runOnUiThread(() -> {

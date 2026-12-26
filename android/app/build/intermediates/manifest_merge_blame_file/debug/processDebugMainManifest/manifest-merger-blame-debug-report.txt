@@ -47,7 +47,7 @@
 23-->/home/arpit/Desktop/chalo-aunty/android/app/src/main/AndroidManifest.xml:12:62-85
 24
 25    <application
-25-->/home/arpit/Desktop/chalo-aunty/android/app/src/main/AndroidManifest.xml:14:5-34:19
+25-->/home/arpit/Desktop/chalo-aunty/android/app/src/main/AndroidManifest.xml:14:5-35:19
 26        android:allowBackup="false"
 26-->/home/arpit/Desktop/chalo-aunty/android/app/src/main/AndroidManifest.xml:15:9-36
 27        android:debuggable="true"
@@ -94,19 +94,27 @@
 49            android:foregroundServiceType="microphone|mediaPlayback" />
 49-->/home/arpit/Desktop/chalo-aunty/android/app/src/main/AndroidManifest.xml:30:71-127
 50
-51        <receiver
-51-->/home/arpit/Desktop/chalo-aunty/android/app/src/main/AndroidManifest.xml:31:9-33:20
-52            android:name="app.chaloaunty.Reminder"
-52-->/home/arpit/Desktop/chalo-aunty/android/app/src/main/AndroidManifest.xml:31:19-43
-53            android:exported="false" >
-53-->/home/arpit/Desktop/chalo-aunty/android/app/src/main/AndroidManifest.xml:31:44-68
-54            <intent-filter>
-54-->/home/arpit/Desktop/chalo-aunty/android/app/src/main/AndroidManifest.xml:32:13-106
-55                <action android:name="android.intent.action.BOOT_COMPLETED" />
-55-->/home/arpit/Desktop/chalo-aunty/android/app/src/main/AndroidManifest.xml:32:28-90
-55-->/home/arpit/Desktop/chalo-aunty/android/app/src/main/AndroidManifest.xml:32:36-87
-56            </intent-filter>
-57        </receiver>
-58    </application>
-59
-60</manifest>
+51        <provider
+51-->INJECTED
+52            android:name="app.chaloaunty.VoiceNote"
+53            android:authorities="app.chaloaunty.debug.note"
+53-->INJECTED
+54            android:exported="false"
+55            android:grantUriPermissions="true" />
+56
+57        <receiver
+57-->/home/arpit/Desktop/chalo-aunty/android/app/src/main/AndroidManifest.xml:32:9-34:20
+58            android:name="app.chaloaunty.Reminder"
+58-->/home/arpit/Desktop/chalo-aunty/android/app/src/main/AndroidManifest.xml:32:19-43
+59            android:exported="false" >
+59-->/home/arpit/Desktop/chalo-aunty/android/app/src/main/AndroidManifest.xml:32:44-68
+60            <intent-filter>
+60-->/home/arpit/Desktop/chalo-aunty/android/app/src/main/AndroidManifest.xml:33:13-106
+61                <action android:name="android.intent.action.BOOT_COMPLETED" />
+61-->/home/arpit/Desktop/chalo-aunty/android/app/src/main/AndroidManifest.xml:33:28-90
+61-->/home/arpit/Desktop/chalo-aunty/android/app/src/main/AndroidManifest.xml:33:36-87
+62            </intent-filter>
+63        </receiver>
+64    </application>
+65
+66</manifest>

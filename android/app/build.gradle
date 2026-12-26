@@ -1,6 +1,7 @@
 plugins { id 'com.android.application' }
 
-// The signing key stays outside the repository. Without it, a release build is left unsigned.
+// The signing key stays outside the repository. Without it, a release build uses this computer's debug key,
+// which is fine for installing by hand and not accepted by the Play Store.
 def keyFile = file(System.getenv('CHALO_KEYS') ?: "${System.properties['user.home']}/.chalo-aunty/keystore.properties")
 def keys = new Properties()
 if (keyFile.exists()) keyFile.withInputStream { keys.load(it) }
@@ -26,7 +27,7 @@ android {
         }
     }
     buildTypes {
-        release { if (keyFile.exists()) signingConfig signingConfigs.release }
+        release { signingConfig keyFile.exists() ? signingConfigs.release : signingConfigs.debug }
         // Debug builds talk to `wrangler dev` through `adb reverse tcp:5199 tcp:5199`.
         debug { applicationIdSuffix '.debug'; buildConfigField 'String', 'HOME', '"http://localhost:5199"' }
     }
