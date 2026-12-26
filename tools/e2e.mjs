@@ -62,6 +62,28 @@ const runs = {
     if (!(await p.evaluate(() => JSON.parse(localStorage["chalo-aunty"]).bases["hi-IN"]))) problems.push("test: resting voice not saved");
     void talker;
   },
+  // Slow: a real three minute walk with live gossip and at least one breath check.
+  async walk() {
+    const p = await page("walk", phone); const said = new Set();
+    let done = false;
+    (async () => {
+      while (!done) {
+        await p.locator('.session[data-mode="you"]').waitFor({ timeout: 100_000 });
+        const check = await p.getByRole("heading", { name: "Say it back" }).isVisible(), resting = await p.getByText("Resting take").isVisible();
+        await p.waitForTimeout(700);
+        if (check) await p.evaluate((u) => window.say(u), resting ? "/example/rest.wav" : "/example/after.wav");
+        await p.locator('.session[data-mode="you"]').waitFor({ state: "detached", timeout: 40_000 });
+      }
+    })().catch(() => {});
+    const look = setInterval(async () => { const s = await p.locator('.session[data-mode="aunty"] .said').first().innerText({ timeout: 300 }).catch(() => ""); if (s) said.add(s); }, 1500); look.unref();
+    await begin(p, "Go for a walk"); await p.getByText("3 min").click(); await p.getByRole("button", { name: /start/ }).click();
+    await p.getByText("left").waitFor({ timeout: 90_000 }); await p.waitForTimeout(9000); await shot(p, "walk");
+    await h1(p, /minutes with Aunty/, 280_000); done = true; clearInterval(look); await p.waitForTimeout(1200); await shot(p, "walk-result", true);
+    const s = await p.evaluate(() => JSON.parse(localStorage["chalo-aunty"]).walks[0]);
+    console.log(`     walked ${Math.round(s.seconds)} s, checks ${JSON.stringify(s.zones)}, ${said.size} different things said`);
+    if (!s.zones.includes("hard")) problems.push("walk: no breath check was read");
+    await p.getByRole("button", { name: "Done" }).click(); await p.waitForTimeout(900); await p.locator(".week").scrollIntoViewIfNeeded(); await shot(p, "home-week", true);
+  },
   async unwell() {
     const p = await page("unwell", phone);
     await begin(p, "Go for a walk"); await p.getByRole("button", { name: /start/ }).click();
