@@ -1,0 +1,5 @@
+app.chaloaunty.debug:drawable/icon_front = 0x7f020001
+app.chaloaunty.debug:style/App = 0x7f040000
+app.chaloaunty.debug:drawable/ic_walk = 0x7f020000
+app.chaloaunty.debug:mipmap/icon = 0x7f030000
+app.chaloaunty.debug:color/night = 0x7f010000

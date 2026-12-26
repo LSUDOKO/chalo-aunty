@@ -74,6 +74,14 @@ describe("breath engine", () => {
     expect(r.ok && r.breaks.map((b) => b.after)).toEqual([4, 9, 14, 19]);
     r.ok && r.breaks.forEach((b) => expect(b.seconds).toBeGreaterThan(0.45));
   });
+  it("does not tell someone who stopped partway to stay at that speed", () => {
+    expect(compare(rest, readTake(S, say({ 5: 0.6 }).slice(0, 13)))).toMatchObject({ ok: false });
+    expect(compare(rest, readTake(S, say({ 3: 0.6, 6: 0.6, 9: 0.6 }).slice(0, 13)))).toMatchObject({ zone: "hard" });
+  });
+  it("does not call two breaths too hard just because the speaker is quick", () => {
+    const quick = (gaps?: Record<number, number>) => readTake(S, say(gaps).map((w) => ({ ...w, start: w.start! * 0.9, end: w.end! * 0.9 })));
+    expect(compare(quick(), quick({ 5: 0.6, 11: 0.6 }))).toMatchObject({ zone: "right" });
+  });
   it("does not call slow, even speech breathless", () => {
     const slow = say().map((w) => ({ ...w, start: w.start! * 1.4, end: w.end! * 1.4 }));
     expect(compare(rest, readTake(S, slow))).toMatchObject({ zone: "easy" });

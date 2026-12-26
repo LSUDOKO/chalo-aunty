@@ -8,8 +8,8 @@ import { Sentence } from "./Sentence";
 
 const breaths = (n: number) => `${n} ${n === 1 ? "breath" : "breaths"}`;
 const VERDICT: Record<Zone, { title: string; body(n: number): string }> = {
-  easy: { title: "You said it whole", body: () => "Your breath never broke the sentence, so you have room to go faster." },
-  right: { title: "Just the right effort", body: (n) => `${breaths(n)} in the middle. You can talk, but not without stopping. Stay here.` },
+  easy: { title: "You said it whole", body: () => "No long pause broke the sentence, so you may have room to go faster." },
+  right: { title: "A good push", body: (n) => `${breaths(n)} in the middle. You can still talk, and your body is working. Stay here.` },
   hard: { title: "That was hard work", body: (n) => `${breaths(n)} broke your sentence into pieces. On a walk, Aunty would slow you down now.` },
 };
 const EnglishToo = ({ lang, line }: { lang: Lang; line: Zone | "stop" }) => (

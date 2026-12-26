@@ -82,8 +82,8 @@ export function Home({ saved, keep, onPick, onForget }: { saved: Saved; keep(p: 
       )}
 
       <section className="notes">
-        <div><h2>Where the idea comes from</h2><p>Doctors and trainers call it the talk test: if you can talk but only in short pieces, you are working about hard enough. Aunty measures it with Sarvam's word timings and compares you only with yourself.</p></div>
-        <div><h2>What she cannot do</h2><p>She is not a medical device and cannot find illness. She guides pace, and she can be wrong in wind or traffic. If you have a heart or lung condition, ask your doctor first.</p></div>
+        <div><h2>Where the idea comes from</h2><p>It is inspired by the talk test: if you can talk but not sing, the effort is moderate, and if you manage only a few words before a breath, it is vigorous. Aunty looks for new pauses in your sentence, using Sarvam's word timings and your own resting voice.</p></div>
+        <div><h2>What she cannot do</h2><p>She is not a medical device and cannot find illness. She hears pauses, not lungs, so a forgotten word can fool her, and so can wind or traffic. If you have a heart or lung condition, ask your doctor first.</p></div>
         <div><h2>What happens to your voice</h2><p>Each clip goes to Sarvam to be turned into words and timings. Chalo Aunty never saves the recording. Your walk history stays in this browser.</p></div>
       </section>
       <footer><a href="https://github.com/LSUDOKO/chalo-aunty">Source on GitHub</a><span>Built on Sarvam: Saaras, Bulbul, Sarvam 105B and Prism</span></footer>

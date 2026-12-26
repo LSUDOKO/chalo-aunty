@@ -3,7 +3,7 @@ import type { Reading } from "./engine/breath";
 import { Danger, calibrate, minuteTest, timeIn, walk, type Heard, type Io, type Screen } from "./flow";
 
 const sentence = "कल शाम को शर्मा जी की बेटी नई लाल गाड़ी में बैठकर बाज़ार गई और जलेबी लेकर आई";
-const plan = { index: 0, sentence, limit: 2.5 };
+const plan = { index: 0, sentence, limit: 2.4 };
 function heard(gaps: Record<number, number> = {}, keep = 99): Heard {
   let t = 0;
   const words = sentence.split(" ").slice(0, keep).map((text, i) => { const start = t, end = t + 0.35; t = end + (gaps[i] ?? 0.03); return { text, start, end }; });
@@ -63,8 +63,20 @@ describe("a walk", () => {
     expect(r.last).toBe("अच्छा");
     expect(w.played.at(-1)).toBe("done");
   });
+  it("asks for more speed twice at most", async () => {
+    const w = world([heard()]);
+    const base = (await calibrate(w.io, plan))!;
+    await walk(w.io, plan, base, 10, "", () => {});
+    expect(w.played.filter((c) => c === "easy")).toHaveLength(2);
+    expect(w.played).toContain("enough");
+  });
+  it("reports progress, so a walk ended early still counts", async () => {
+    const w = world([heard(), heard(), heard({ 8: 0.6 })]), seen: number[] = [];
+    await walk(w.io, plan, (await calibrate(w.io, plan))!, 6, "", (s) => seen.push(s.checks.length));
+    expect(seen.at(-1)).toBeGreaterThanOrEqual(2);
+  });
   it("gives an unclear stretch to no zone", () => {
-    const right: Reading = { ok: true, zone: "right", breaks: [], perTen: 1, seconds: 5, coverage: 1 };
+    const right: Reading = { ok: true, zone: "right", breaks: [], seconds: 5, coverage: 1 };
     expect(timeIn("right", [{ at: 60, reading: right }, { at: 160, reading: null }, { at: 200, reading: right }])).toBe(100);
   });
 });
