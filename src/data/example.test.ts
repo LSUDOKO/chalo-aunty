@@ -16,5 +16,6 @@ it.each(Object.entries(heard as Record<string, Record<"rest" | "after", Word[]>>
 it.each(Object.entries(words))("%s: every string is there with its placeholders", (_, w) => {
   const holes = (s: string) => (s.match(/\{\w+\}/g) ?? []).sort();
   for (const [k, en] of Object.entries(EN)) expect(holes(w[k as keyof typeof w] ?? ""), k).toEqual(holes(en));
+  expect(Object.entries(EN).filter(([k, en]) => w[k as keyof typeof w] === en).map(([k]) => k), "left in English").toEqual([]);
   expect(w.call).toContain("112");
 });

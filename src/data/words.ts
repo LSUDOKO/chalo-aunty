@@ -12,7 +12,7 @@ export const EN = {
   startSitting: "Seated and ready, start",
   feelWell: "Start only if you feel well today.",
   week: "This week",
-  weekWalks: "{n} walks, {m} minutes",
+  weekWalks: "Walks: {n}. Minutes: {m}.",
   weekEmpty: "Your first walk will show up here.",
   testLink: "Try the two-minute test",
   exampleLink: "Hear an example first",
