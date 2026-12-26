@@ -2,6 +2,8 @@
 
 **A walking coach that hears your breath in your gossip.** Sarvam Year-End Hackathon, track: Hit the Gym.
 
+![Home screen: Aunty walking in a park beside the headline Aunty can hear you run out of breath](docs/home.webp)
+
 You walk with a nosy neighbourhood aunty in your earphones. She gossips in your language, then makes you repeat one long, juicy sentence. You said the same sentence while sitting down. Where your breath breaks it now tells her how hard you are working:
 
 | What she hears | What it means | What she says |
@@ -18,6 +20,8 @@ No watch, no strap, no heart rate sensor. She speaks Hindi, English, Bengali, Ta
 1. **No microphone:** open the app and choose "Hear an example". Two clips go to Sarvam live, and you see the breaks appear.
 2. **Two-minute test:** say the sentence twice sitting down, do 30 seconds of jumping jacks, say it again, and compare.
 3. **A walk:** 3 to 30 minutes of gossip with a breath check every couple of minutes.
+
+![Result: the same sentence whole, and broken by four breaths](docs/result.webp)
 
 ## What Sarvam does
 
@@ -76,5 +80,9 @@ node tools/e2e.mjs          # the app in a real Chrome
 ```
 
 The key stays in the Worker. The public routes accept only same-origin requests, cap clip length, limit each visitor and stop at a daily total.
+
+## Credits
+
+Illustrations were generated with Codex image generation. Type is [Anek](https://github.com/EkType/Anek) by Ek Type, which covers all eleven languages. Motion uses GSAP and Motion.
 
 MIT licence.
