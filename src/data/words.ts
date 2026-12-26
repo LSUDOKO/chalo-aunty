@@ -73,6 +73,7 @@ export const EN = {
   zoneHard: "too fast",
   zoneNone: "not clear, not counted",
   toBeContinued: "To be continued tomorrow",
+  theEnd: "The secret is out. Tomorrow Aunty starts the story again.",
   family: "Send the family a voice note",
   familyMaking: "Aunty is recording",
   familySend: "Share it",
