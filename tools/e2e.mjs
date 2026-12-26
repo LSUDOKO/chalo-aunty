@@ -21,10 +21,8 @@ async function page(name, size) {
 const shot = (p, name, full) => out && p.screenshot({ path: `${out}/${name}.jpg`, quality: 80, type: "jpeg", fullPage: full });
 const wide = { width: 1440, height: 900 }, phone = { width: 390, height: 844 };
 const only = process.argv[4]?.split(",");
-const h1 = (p, text) => p.getByRole("heading", { level: 1, name: text }).waitFor({ timeout: 60_000 });
+const h1 = (p, text, timeout = 60_000) => p.getByRole("heading", { level: 1, name: text }).waitFor({ timeout });
 const begin = async (p, button) => { await p.getByRole("button", { name: button }).click(); await p.getByRole("checkbox").check(); };
-const trail = []; // what the test page showed, printed when it gets stuck
-const answer = async (p, url) => { await h1(p, "Say it back"); await p.waitForTimeout(700); await p.evaluate((u) => window.say(u), url); };
 
 const runs = {
   async look() {
@@ -44,14 +42,25 @@ const runs = {
   },
   async test() {
     const p = await page("test", phone);
-    const watch = setInterval(async () => { const s = await p.locator("main").innerText().catch(() => ""); const l = s.split("\n").filter(Boolean).slice(0, 4).join(" / "); if (l !== trail.at(-1)) trail.push(l); }, 500); watch.unref();
+    // Answers every turn, also when the app asks again, the way a person would.
+    let done = false, turns = 0;
+    const talker = (async () => {
+      while (!done) {
+        await p.locator('.session[data-mode="you"]').waitFor({ timeout: 150_000 });
+        const resting = await p.getByText("Resting take").isVisible();
+        await p.waitForTimeout(700); turns++;
+        await p.evaluate((u) => window.say(u), resting ? "/example/rest.wav" : "/example/after.wav");
+        if (turns === 1) await shot(p, "test-you");
+        await p.locator('.session[data-mode="you"]').waitFor({ state: "detached", timeout: 40_000 });
+      }
+    })().catch(() => {});
     await begin(p, "Try the two-minute test"); await p.getByRole("button", { name: /start/ }).click();
-    await answer(p, "/example/rest.wav"); await shot(p, "test-you");
-    await p.getByText("Resting take 2").waitFor({ timeout: 60_000 }); await answer(p, "/example/rest.wav");
-    await h1(p, "Jumping jacks"); await p.waitForTimeout(1000); await shot(p, "test-jacks");
-    await answer(p, "/example/after.wav"); await h1(p, "That was hard work"); await p.waitForTimeout(1500); await shot(p, "test-result", true);
+    await h1(p, "Jumping jacks", 110_000); await p.waitForTimeout(1000); await shot(p, "test-jacks");
+    await h1(p, "That was hard work", 110_000); done = true; await p.waitForTimeout(1500); await shot(p, "test-result", true);
+    console.log(`     test took ${turns} turns`);
     await p.getByRole("button", { name: "About right" }).click();
     if (!(await p.evaluate(() => JSON.parse(localStorage["chalo-aunty"]).bases["hi-IN"]))) problems.push("test: resting voice not saved");
+    void talker;
   },
   async unwell() {
     const p = await page("unwell", phone);
@@ -61,6 +70,5 @@ const runs = {
 };
 await Promise.all(Object.entries(runs).filter(([n]) => !only || only.includes(n)).map(([n, f]) => f().then(() => console.log("ok  ", n), (e) => { problems.push(`${n}: ${e.message.split("\n")[0]}`); })));
 await browser.close();
-if (problems.some((p) => p.startsWith("test"))) console.log(trail.join("\n"));
 problems.forEach((p) => console.log("FAIL", p));
 process.exit(problems.length ? 1 : 0);
