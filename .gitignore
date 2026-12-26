@@ -8,3 +8,7 @@ out
 .jury
 .venv
 experiments/audio
+.dev.vars
+.wrangler
+dist
+graphify-out
