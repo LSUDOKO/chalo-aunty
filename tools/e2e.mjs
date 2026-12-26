@@ -31,12 +31,12 @@ const runs = {
       await p.getByRole("slider").fill("3"); await p.waitForTimeout(1500); await p.locator(".demo").scrollIntoViewIfNeeded(); await shot(p, `home-${n}-full`, true);
       const over = await p.evaluate(() => document.documentElement.scrollWidth - innerWidth);
       if (over > 0) problems.push(`${n}: page is ${over}px too wide`);
-      if (n === "phone") { await p.getByRole("button", { name: "Go for a walk" }).click(); await p.waitForTimeout(600); await shot(p, "ready-phone"); }
+      if (n === "phone") { await p.getByRole("button", { name: "Start tonight's walk" }).click(); await p.waitForTimeout(600); await shot(p, "ready-phone"); }
     }
   },
   async example() {
     const p = await page("example", wide);
-    await p.getByRole("button", { name: /Hear an example/ }).click(); await p.waitForTimeout(2500); await shot(p, "example-session");
+    await p.getByRole("button", { name: "Hear how she does it" }).click(); await p.waitForTimeout(2500); await shot(p, "example-session");
     await h1(p, "That was hard work"); await p.waitForTimeout(1600); await shot(p, "example-result", true);
     const n = await p.locator(".compare .sentence i[data-s]").count(); if (n !== 4) problems.push(`example: expected 4 breaths, saw ${n}`);
   },
@@ -47,14 +47,14 @@ const runs = {
     const talker = (async () => {
       while (!done) {
         await p.locator('.session[data-mode="you"]').waitFor({ timeout: 150_000 });
-        const resting = await p.getByText("Resting take").isVisible();
+        const resting = await p.locator(".session[data-take]").isVisible();
         await p.waitForTimeout(700); turns++;
-        await p.evaluate((u) => window.say(u), resting ? "/example/rest.wav" : "/example/after.wav");
+        await p.evaluate((u) => window.say(u), resting ? "/example/hi-IN/rest.wav" : "/example/hi-IN/after.wav");
         if (turns === 1) await shot(p, "test-you");
         await p.locator('.session[data-mode="you"]').waitFor({ state: "detached", timeout: 40_000 });
       }
     })().catch(() => {});
-    await begin(p, "Try the two-minute test"); await p.getByRole("button", { name: /start/ }).click();
+    await begin(p, /two-minute test/); await p.getByRole("button", { name: /start$/ }).click();
     await h1(p, "Jumping jacks", 110_000); await p.waitForTimeout(1000); await shot(p, "test-jacks");
     await h1(p, "That was hard work", 110_000); done = true; await p.waitForTimeout(1500); await shot(p, "test-result", true);
     console.log(`     test took ${turns} turns`);
@@ -69,14 +69,14 @@ const runs = {
     (async () => {
       while (!done) {
         await p.locator('.session[data-mode="you"]').waitFor({ timeout: 100_000 });
-        const check = await p.getByRole("heading", { name: "Say it back" }).isVisible(), resting = await p.getByText("Resting take").isVisible();
+        const check = await p.getByRole("heading", { name: "Say it back" }).isVisible(), resting = await p.locator(".session[data-take]").isVisible();
         await p.waitForTimeout(700);
-        if (check) await p.evaluate((u) => window.say(u), resting ? "/example/rest.wav" : "/example/after.wav");
+        if (check) await p.evaluate((u) => window.say(u), resting ? "/example/hi-IN/rest.wav" : "/example/hi-IN/after.wav");
         await p.locator('.session[data-mode="you"]').waitFor({ state: "detached", timeout: 40_000 });
       }
     })().catch(() => {});
     const look = setInterval(async () => { const s = await p.locator('.session[data-mode="aunty"] .said').first().innerText({ timeout: 300 }).catch(() => ""); if (s) said.add(s); }, 1500); look.unref();
-    await begin(p, "Go for a walk"); await p.getByText("3 min").click(); await p.getByRole("button", { name: /start/ }).click();
+    await begin(p, "Start tonight's walk"); await p.getByRole("radio", { name: "3 min" }).check(); await p.getByRole("button", { name: /start$/ }).click();
     await p.getByText("left").waitFor({ timeout: 90_000 }); await p.waitForTimeout(9000); await shot(p, "walk");
     await h1(p, /minutes with Aunty/, 280_000); done = true; clearInterval(look); await p.waitForTimeout(1200); await shot(p, "walk-result", true);
     const s = await p.evaluate(() => JSON.parse(localStorage["chalo-aunty"]).walks[0]);
@@ -84,9 +84,23 @@ const runs = {
     if (!s.zones.includes("hard")) problems.push("walk: no breath check was read");
     await p.getByRole("button", { name: "Done" }).click(); await p.waitForTimeout(900); await p.locator(".week").scrollIntoViewIfNeeded(); await shot(p, "home-week", true);
   },
+  // The installed app: tonight's screen in every language, nothing cut off.
+  async tonight() {
+    const p = await page("tonight", phone); await p.goto(`${base}/?app`); await p.waitForTimeout(800); await shot(p, "tonight", true);
+    const seen = new Set();
+    for (const lang of await p.locator("select option").evaluateAll((o) => o.map((x) => x.value))) {
+      await p.locator("select").selectOption(lang);
+      const own = p.locator(".settings [role=switch]"); if (await own.count() && !(await own.isChecked())) await own.check();
+      seen.add(await p.locator("[data-go=walk]").innerText()); await p.waitForTimeout(150);
+      const over = await p.evaluate(() => document.documentElement.scrollWidth - innerWidth); if (over > 0) problems.push(`tonight ${lang}: ${over}px too wide`);
+      if (/ta|hi/.test(lang)) await shot(p, `tonight-${lang}`);
+    }
+    if (seen.size !== 11) problems.push(`tonight: ${seen.size} of 11 languages`);
+    await p.locator("[data-go=walk]").click(); await p.waitForTimeout(700); await shot(p, "ready-own");
+  },
   async unwell() {
     const p = await page("unwell", phone);
-    await begin(p, "Go for a walk"); await p.getByRole("button", { name: /start/ }).click();
+    await begin(p, "Start tonight's walk"); await p.getByRole("button", { name: /start$/ }).click();
     await p.getByRole("button", { name: "I feel unwell" }).click(); await h1(p, "Stop and sit down"); await p.waitForTimeout(500); await shot(p, "stop");
   },
 };
