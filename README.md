@@ -1,35 +1,54 @@
 # Chalo Aunty
 
-**A walking coach that hears your breath in your gossip.** Sarvam Year-End Hackathon, track: Hit the Gym.
+**She walks with you after dinner, tells you what the colony is hiding, and hears it in your voice when you run out of breath.** Sarvam Year-End Hackathon, track: Hit the Gym.
 
 **Try it: https://chalo-aunty.adoranto737.workers.dev**
 
-![Home screen: Aunty walking in a park beside the headline Aunty can hear you run out of breath](docs/home.webp)
+**On Android: [download the app](https://github.com/LSUDOKO/chalo-aunty/releases/latest/download/chalo-aunty.apk)**, so she keeps walking with you when the screen is off.
+
+![Home page: the words chalo aunty beside a torn paper edge, with Aunty beckoning from a lane at night](docs/home.webp)
+
+## Who it is for
+
+Doctors say "walk briskly". Nobody says what brisk feels like. A step counter knows how many steps you took and not how hard they were for you. [49% of adults in India, and 57% of women, were not active enough in 2022](https://cdn.who.int/media/docs/default-source/searo/pa-factsheet2024/pa-factsheet-_india2024.pdf) (WHO, modelled estimates).
+
+Chalo Aunty is for a parent in their fifties who has a phone, no smartwatch, and no wish to read a fitness app in English.
+
+## How it works
 
 You walk with a nosy neighbourhood aunty in your earphones. She gossips in your language, then makes you repeat one long, juicy sentence. You said the same sentence while sitting down. Where your breath breaks it now tells her how hard you are working:
 
 | What she hears | What it means | What she says |
 | --- | --- | --- |
 | The whole sentence, no breaks | You are strolling | Walk a little faster |
-| A breath or two in the middle | Right effort | Stay at this speed |
-| The sentence in many pieces | Too hard | Slow down and breathe |
+| A breath or two in the middle | A good pace | Stay at this speed |
+| More breaks than you can afford | Too hard | Slow down and breathe |
 | Not enough of the sentence | No verdict | Say it once more |
+
+The limit starts at the same place for everyone, about two and a half breaks in ten seconds of speech, and moves when you tell her it felt easier or harder.
 
 No watch, no strap, no heart rate sensor. She speaks Hindi, English, Bengali, Tamil, Telugu, Kannada, Malayalam, Marathi, Gujarati, Punjabi and Odia.
 
 ## Try it
 
-1. **No microphone:** open the app and choose "Hear an example". Two clips go to Sarvam live, and you see the breaks appear.
+1. **No microphone:** open the app and choose "Hear how she does it". Two clips in your language go to Sarvam live, and the sentence tears where the breaths were.
 2. **Two-minute test:** say the sentence twice sitting down, do 30 seconds of jumping jacks, say it again, and compare.
-3. **A walk:** 3 to 30 minutes of gossip with a breath check every couple of minutes.
+3. **A walk:** 3 to 30 minutes with a breath check every couple of minutes.
 
-![Result: the same sentence whole, and broken by four breaths](docs/result.webp)
+![Result: the same sentence on a whole strip of paper, and torn by four breaths](docs/result.webp)
+
+## Why you come back tomorrow
+
+- **Seven evenings, one secret.** Each walk is one episode of a colony mystery. Aunty reacts to what you say, and always stops at the best part.
+- **A voice note for the family.** After a walk she records a short message in your language about how long you walked. You hear it first, then share it on WhatsApp or anywhere else. The server refuses a note whose numbers do not match the walk.
+- **An evening reminder**, at the time you choose, in the Android app.
+- **Buttons in your language.** Every walking screen comes in all eleven languages.
 
 ## What Sarvam does
 
 - **Saaras v4** hears the sentence. Its word timings are the sensor: the app has no other way to know how hard you are working.
 - **Bulbul v4 Flash** is Aunty's voice.
-- **Sarvam 105B** makes up the gossip and answers what you say. She picks up where the last walk ended.
+- **Sarvam 105B** tells the story, answers what you say, picks up where the last walk ended, and writes the family note.
 - **Prism** judges whether off-script talk means you feel unwell, alongside a phrase list in 11 languages. Either one stops the walk and shows 112.
 
 ## How the breath reading works
@@ -51,18 +70,21 @@ The code is in [`src/engine/breath.ts`](src/engine/breath.ts).
 | Inserted breaths found | 97 of 99 |
 | False breaths in untouched clips | 0 in 33 clips |
 
+The untouched clips come from the same recordings as the resting voice, which makes that second number easier than real life.
+
 These are **computer voices with inserted pauses**. They show that the timing sensor works in every language. They do not show that it reads real people correctly after exercise. That test has not been done yet.
 
 ## Limits
 
 - Not a medical device. It guides pace and cannot detect illness.
-- Aunty's fixed lines and sentences were drafted with Sarvam 105B and corrected by hand against back translations. Native speakers have not reviewed them.
+- Aunty's lines and the translated buttons were drafted with Sarvam 105B. Native speakers have not reviewed them.
+- Brisk walking may not add a breath in everyone's sentence. She is better at noticing too hard than at grading easy.
 - Wind and traffic reduce accuracy. Earphones with a mic help.
-- Keep the screen on. Most phones cut a web page's microphone when the screen locks.
+- In a browser, keep the screen on, because phones cut a web page's microphone when they lock. A "Black screen for the pocket" button helps. The Android app does not have this limit. It has been tested on an emulator and not yet on a real phone.
 
 ## Privacy
 
-Clips go to Sarvam to be turned into words and timings. Chalo Aunty does not save them. Walk history and resting timings stay in your browser, and one button deletes them.
+Clips go to Sarvam to be turned into words and timings. Chalo Aunty does not save them. What Sarvam keeps is covered by [Sarvam's own privacy policy](https://www.sarvam.ai/privacy-policy). Walk history and resting timings stay on your device, and one button deletes them.
 
 ## What came before
 
@@ -79,12 +101,15 @@ npm run dev                 # http://localhost:5199
 npm run check               # types, unit tests, build
 tools/api_check.sh          # every server route, against the live API
 node tools/e2e.mjs          # the app in a real Chrome
+node tools/phone.mjs        # a walk on an Android emulator with the screen off
 ```
+
+The Android app is in [`android/`](android) and builds with `./gradlew assembleRelease`. It shows the live site and keeps the microphone alive.
 
 The key stays in the Worker. The public routes accept only same-origin requests, cap clip length, limit each visitor and stop at a daily total.
 
 ## Credits
 
-Illustrations were generated with Codex image generation. Type is [Anek](https://github.com/EkType/Anek) by Ek Type, which covers all eleven languages. Motion uses GSAP and Motion.
+Illustrations were generated with Codex image generation. Type is Outfit, with Noto Serif for each Indian script. Motion uses GSAP and Motion.
 
 MIT licence.
