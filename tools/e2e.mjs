@@ -82,6 +82,8 @@ const runs = {
     const s = await p.evaluate(() => JSON.parse(localStorage["chalo-aunty"]).walks[0]);
     console.log(`     walked ${Math.round(s.seconds)} s, checks ${JSON.stringify(s.zones)}, ${said.size} different things said`);
     if (!s.zones.includes("hard")) problems.push("walk: no breath check was read");
+    await p.getByRole("button", { name: "Send the family a voice note" }).click(); await p.locator("audio").waitFor({ timeout: 40_000 });
+    console.log(`     family note: ${await p.locator(".family p").innerText()}`); await shot(p, "walk-note", true);
     await p.getByRole("button", { name: "Done" }).click(); await p.waitForTimeout(900); await p.locator(".week").scrollIntoViewIfNeeded(); await shot(p, "home-week", true);
   },
   // The installed app: tonight's screen in every language, nothing cut off.

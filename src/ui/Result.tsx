@@ -6,7 +6,7 @@ import { episodeWords, useSay } from "../data/words";
 import type { Reading, Zone } from "../engine/breath";
 import type { Walk } from "../flow";
 import { shareNote } from "../pocket";
-import type { Saved } from "../store";
+import { thisWeek, type Saved } from "../store";
 import { Sentence } from "./Sentence";
 import { Week } from "./Week";
 
@@ -42,10 +42,10 @@ export function CheckResult({ reading, lang, index, example, onFelt, onAgain, on
   );
 }
 
-function Family({ minutes, lang }: { minutes: number; lang: Lang }) {
+function Family({ minutes, walks, lang }: { minutes: number; walks: number; lang: Lang }) {
   const say = useSay();
   const [state, setState] = useState<"idle" | "making" | { text: string; audio: string } | { error: string }>("idle");
-  const make = () => { setState("making"); familyNote(minutes, lang).then(setState, (e: Error) => setState({ error: e.message })); };
+  const make = () => { setState("making"); familyNote({ minutes, walks }, lang).then(setState, (e: Error) => setState({ error: e.message })); };
   return (
     <section className="family">
       <h2>{say("family")}</h2>
@@ -84,7 +84,7 @@ export function WalkResult({ walk, lang, index, episode, saved, onHome }: { walk
           {c.reading?.ok && <Sentence text={speech[lang].sentences[index]!} breaks={c.reading.breaks} lang={lang} />}
         </li>))}
       </ol>
-      <Family minutes={minutes} lang={lang} />
+      <Family minutes={minutes} walks={thisWeek(saved.walks).length} lang={lang} />
       <Week saved={saved} />
       <div className="row"><button className="go" onClick={onHome}>{say("done")}</button></div>
     </article>

@@ -19,5 +19,5 @@ export type Scene = { said: string; before: string; episode: number; beat: Beat 
 export const gossip = (scene: Scene, lang: Lang, signal?: AbortSignal) =>
   call<Gossip>(`/api/gossip?lang=${lang}`, JSON.stringify(scene), "application/json", signal);
 /** Aunty's voice note for the family. */
-export const familyNote = (minutes: number, lang: Lang) =>
-  call<{ text: string; audio: string }>(`/api/note?lang=${lang}`, JSON.stringify({ minutes }), "application/json");
+export const familyNote = (facts: { minutes: number; walks: number }, lang: Lang) =>
+  call<{ text: string; audio: string }>(`/api/note?lang=${lang}`, JSON.stringify(facts), "application/json");
