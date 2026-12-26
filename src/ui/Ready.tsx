@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { VOICES } from "../data/languages";
+import { pocket } from "../pocket";
 import { baseFor, type Saved } from "../store";
 
 export function Ready({ kind, saved, onStart, onBack }: { kind: "test" | "walk"; saved: Saved; onStart(minutes: number): void; onBack(): void }) {
@@ -14,7 +15,7 @@ export function Ready({ kind, saved, onStart, onBack }: { kind: "test" | "walk";
         {needsRest && <li>Sit down. Aunty says a sentence in {VOICES[saved.lang].english} and you say it back, twice.</li>}
         {kind === "test"
           ? <><li>Do jumping jacks for 30 seconds, or walk on the spot if jumping is not for you.</li><li>Say the same sentence again and see what changed.</li></>
-          : <><li>Walk and chat. Every couple of minutes she asks for the sentence again.</li><li>Keep the screen on. Most phones cut the microphone when it locks.</li></>}
+          : <><li>Walk and chat. Every couple of minutes she asks for the sentence again.</li><li>{pocket ? "Put the phone in your pocket. Aunty keeps listening when the screen goes dark." : "Keep the screen on. Browsers cut the microphone when the phone locks. The Android app does not."}</li></>}
         <li>Earphones with a mic work best. You will hear a short beep when it is your turn.</li>
       </ol>
       {kind === "walk" && (

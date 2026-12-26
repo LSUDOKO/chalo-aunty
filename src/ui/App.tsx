@@ -6,6 +6,7 @@ import { type Lang } from "../data/languages";
 import speech from "../data/speech.json";
 import { compare, nudge, readTake, type Reading } from "../engine/breath";
 import { calibrate, Danger, minuteTest, walk, type Check, type Io, type Screen, type Walk } from "../flow";
+import { onPocketEnd } from "../pocket";
 import { baseFor, forget, load, save, type Saved } from "../store";
 import { Home } from "./Home";
 import { Ready } from "./Ready";
@@ -42,6 +43,7 @@ export function App() {
     const control = (running.current = new AbortController());
     const { signal } = control;
     finish.current = null;
+    onPocketEnd(leave, signal);
     const lang: Lang = kind === "example" ? "hi-IN" : saved.lang;
     const known = kind === "walk" ? baseFor(saved) : undefined;
     const index = kind === "example" ? 0 : (known?.index ?? saved.turn % 3);

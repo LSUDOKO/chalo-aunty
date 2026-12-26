@@ -48,7 +48,7 @@ export function Home({ saved, keep, onPick, onForget }: { saved: Saved; keep(p: 
           <select id="lang" value={saved.lang} onChange={(e) => keep({ lang: e.target.value as Lang })}>
             {Object.entries(VOICES).map(([code, v]) => <option key={code} value={code} lang={code}>{v.name}</option>)}
           </select>
-          <button className="go" onClick={() => onPick("walk")}>Go for a walk</button>
+          <button className="go" data-go="walk" onClick={() => onPick("walk")}>Go for a walk</button>
           <button className="soft" onClick={() => onPick("test")}>Try the two-minute test</button>
           <button className="link" onClick={() => onPick("example")}>No mic? Hear an example</button>
         </div>
