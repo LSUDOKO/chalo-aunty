@@ -18,7 +18,7 @@ export function Session({ kind, screen, lang, index, checks, endsAt, level, onLe
   const english = !sentence && line && lang !== "en-IN" ? speech["en-IN"].lines[line] : null;
   const title = mode === "you" && kind === "example" ? "The app is hearing this" : mode === "you" && sentence ? "Say it back" : TITLES[mode];
   return (
-    <div className="session" data-mode={mode}>
+    <div className="session" data-mode={mode} data-sentence={sentence || undefined} data-take={take}>
       <div className="stage" ref={level}>
         <span className="ring" /><span className="ring" />
         <img src="/art/aunty.webp" alt="" width="640" height="640" />

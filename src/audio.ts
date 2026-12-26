@@ -1,3 +1,5 @@
+import { pocket } from "./pocket";
+
 /** Mic, speaker and WAV. Nothing here is ever stored: a clip lives until it has been sent. */
 
 const RATE = 16_000;
@@ -33,6 +35,7 @@ export class Sound {
     await s.ctx.resume();
     if (mic) {
       s.stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1 } });
+      pocket?.start();
       const url = URL.createObjectURL(new Blob([WORKLET], { type: "text/javascript" }));
       await s.ctx.audioWorklet.addModule(url).finally(() => URL.revokeObjectURL(url));
       s.tap = new AudioWorkletNode(s.ctx, "tap", { channelCount: 1, channelCountMode: "explicit" });
@@ -53,6 +56,7 @@ export class Sound {
 
   private close() {
     this.source?.disconnect();
+    if (this.stream) pocket?.stop();
     this.stream?.getTracks().forEach((t) => t.stop());
     this.wake?.release().catch(() => {});
     if (this.ctx.state !== "closed") this.ctx.close();
