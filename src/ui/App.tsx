@@ -30,16 +30,18 @@ export function App() {
   const [endsAt, setEndsAt] = useState(0);
   const level = useRef<HTMLDivElement>(null);
   const running = useRef<AbortController>(null);
+  const finish = useRef<() => void>(null); // set while a walk is worth keeping
   const keep = (patch: Partial<Saved>) => setSaved((s) => { const next = { ...s, ...patch }; save(next); return next; });
 
   useEffect(() => { window.scrollTo(0, 0); }, [view.name]);
   useEffect(() => () => running.current?.abort(), []);
-  const leave = () => { running.current?.abort(); setView({ name: "home" }); };
+  const leave = () => { running.current?.abort(); if (finish.current) finish.current(); else setView({ name: "home" }); };
 
   async function start(kind: Kind, minutes = 10) {
     running.current?.abort();
     const control = (running.current = new AbortController());
     const { signal } = control;
+    finish.current = null;
     const lang: Lang = kind === "example" ? "hi-IN" : saved.lang;
     const known = kind === "walk" ? baseFor(saved) : undefined;
     const index = kind === "example" ? 0 : (known?.index ?? saved.turn % 3);
@@ -85,14 +87,21 @@ export function App() {
       keep({ bases });
       setEndsAt(Date.now() + minutes * 60_000);
       const yesterday = saved.walks.find((w) => w.lang === lang)?.last ?? "";
-      const w = await walk(io, plan, base, minutes, yesterday, setChecks);
-      keep({
-        bases, turn: saved.turn + 1,
-        walks: [{ at: Date.now(), lang, seconds: w.seconds, right: w.right, last: w.last, zones: w.checks.map((c) => (c.reading?.ok ? c.reading.zone : null)) }, ...saved.walks].slice(0, 60),
-      });
-      setView({ name: "walked", walk: w, lang, index });
+      const keepWalk = (w: Walk) => {
+        finish.current = null;
+        keep({
+          bases, turn: saved.turn + 1,
+          walks: [{ at: Date.now(), lang, seconds: w.seconds, right: w.right, last: w.last, zones: w.checks.map((c) => (c.reading?.ok ? c.reading.zone : null)) }, ...saved.walks].slice(0, 60),
+        });
+        setView({ name: "walked", walk: w, lang, index });
+      };
+      keepWalk(await walk(io, plan, base, minutes, yesterday, (soFar) => {
+        setChecks(soFar.checks);
+        if (soFar.seconds >= 60) finish.current = () => keepWalk(soFar);
+      }));
     } catch (e) {
       if (signal.aborted) return;
+      finish.current = null;
       if (e instanceof Danger) {
         setView({ name: "stop", lang });
         // The warning is on screen already, so a failed clip must not hide it.
@@ -107,6 +116,7 @@ export function App() {
   }
 
   const unwell = () => {
+    finish.current = null;
     running.current?.abort();
     const control = (running.current = new AbortController());
     setView({ name: "stop", lang: saved.lang });

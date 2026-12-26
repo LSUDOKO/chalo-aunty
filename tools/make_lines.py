@@ -29,6 +29,7 @@ LINES = {
  "again": "Arre, what was that secret? Say the whole thing again, in one go.",
  "jacks": "Now do jumping jacks for thirty seconds. Start!",
  "easy": "The whole thing in one breath! You are only strolling. Walk a little faster.",
+ "enough": "You are still talking easily. If this feels brisk to you, stay right here.",
  "right": "Very good! You stopped for a small breath. This speed is just right.",
  "hard": "Slowly, slowly, dear. Your words are breaking. Slow down and breathe.",
  "unclear": "That was not clear. Say it once more, a little louder.",
@@ -41,6 +42,7 @@ HI = {
  "again": "अरे, वो राज़ की बात क्या थी? पूरी बात फिर से, एक ही बार में सुनाओ।",
  "jacks": "अब तीस सेकंड तक जंपिंग जैक करो। शुरू!",
  "easy": "पूरी बात एक ही सांस में! ये तो बस टहलना हुआ। थोड़ा तेज़ चलो।",
+ "enough": "अभी भी आराम से बात हो रही है। अगर यही रफ़्तार तेज़ लग रही है, तो बस ऐसे ही चलो।",
  "right": "बहुत बढ़िया! बीच में एक छोटी सी सांस ली। बस यही रफ़्तार सही है।",
  "hard": "धीरे धीरे, बेटा। तुम्हारे शब्द टूट रहे हैं। रफ़्तार कम करो और सांस लो।",
  "unclear": "बात साफ़ नहीं आई। एक बार फिर, थोड़ा ज़ोर से बोलो।",
@@ -59,6 +61,18 @@ FIX_LINES = {
  "pa-IN": {"greet":"ਆਜਾ, ਆਜਾ, ਸੈਰ ਕਰੀਏ! ਅੱਜ ਬਹੁਤ ਗੱਲਾਂ ਨੇ।","easy":"ਸਾਰੀ ਗੱਲ ਇੱਕੋ ਸਾਹ ਵਿੱਚ! ਇਹ ਤਾਂ ਬਸ ਟਹਿਲਣਾ ਹੋਇਆ। ਥੋੜ੍ਹਾ ਤੇਜ਼ ਚੱਲ।","right":"ਬਹੁਤ ਵਧੀਆ! ਵਿਚਕਾਰ ਇੱਕ ਛੋਟਾ ਸਾਹ ਲਿਆ। ਇਹ ਰਫ਼ਤਾਰ ਬਿਲਕੁਲ ਠੀਕ ਹੈ।","hard":"ਹੌਲੀ, ਹੌਲੀ ਪੁੱਤ। ਤੇਰੇ ਸ਼ਬਦ ਟੁੱਟ ਰਹੇ ਨੇ। ਹੌਲੀ ਚੱਲ ਤੇ ਸਾਹ ਲੈ।","stop":"ਚੱਲਣਾ ਬੰਦ ਕਰ ਤੇ ਹੁਣੇ ਬੈਠ ਜਾ। ਜੇ ਛੇਤੀ ਠੀਕ ਨਾ ਲੱਗੇ ਤਾਂ ਇੱਕ ਇੱਕ ਦੋ ਤੇ ਫੋਨ ਕਰ।","done":"ਕਿੰਨੀ ਵਧੀਆ ਸੈਰ ਹੋਈ! ਕੱਲ੍ਹ ਫਿਰ ਆਵੀਂ, ਹੋਰ ਵੀ ਗੱਲਾਂ ਬਾਕੀ ਨੇ।"},
  "od-IN": {"greet":"ଆସ ଆସ, ଚାଲ ଟିକେ ବୁଲିବା! ଆଜି ବହୁତ ଗପ ଅଛି।","easy":"ପୂରା କଥା ଗୋଟିଏ ନିଶ୍ୱାସରେ! ଏହା ତ ଖାଲି ବୁଲାବୁଲି। ଟିକେ ଜୋରରେ ଚାଲ।","hard":"ଧୀରେ, ଧୀରେ। ତୁମ କଥା ଭାଙ୍ଗିଯାଉଛି। ଧୀରେ ଚାଲ ଏବଂ ନିଶ୍ୱାସ ନିଅ।","stop":"ଚାଲିବା ବନ୍ଦ କର ଏବଂ ଏବେ ବସିପଡ଼। ଶୀଘ୍ର ଭଲ ନଲାଗିଲେ ଏକ ଏକ ଦୁଇ କୁ ଫୋନ କର।"},
 }
+ENOUGH = {
+ "ta-IN": "இன்னும் நல்லா பேசுற. இதுவே வேகமா தெரிஞ்சா, இப்படியே நட.",
+ "kn-IN": "ಇನ್ನೂ ಆರಾಮಾಗಿ ಮಾತಾಡ್ತಿದ್ದೀಯ. ಇದೇ ವೇಗ ಜೋರು ಅನ್ನಿಸಿದ್ರೆ, ಹೀಗೇ ನಡಿ.",
+ "te-IN": "ఇంకా హాయిగా మాట్లాడుతున్నావు. ఇదే వేగంగా అనిపిస్తే, ఇలాగే నడువు.",
+ "bn-IN": "এখনও আরামে কথা বলছ। এটাই যদি জোরে হাঁটা মনে হয়, তাহলে এভাবেই চলো।",
+ "mr-IN": "अजूनही सहज बोलणं होतंय. हाच वेग जोरात वाटत असेल, तर असंच चाल.",
+ "gu-IN": "હજી આરામથી વાત થાય છે. આ જ ઝડપ પૂરતી લાગે, તો આમ જ ચાલ.",
+ "ml-IN": "ഇപ്പോഴും സുഖമായി സംസാരിക്കുന്നുണ്ട്. ഈ വേഗം മതിയെന്ന് തോന്നിയാൽ, ഇങ്ങനെ തന്നെ നടക്കൂ.",
+ "pa-IN": "ਅਜੇ ਵੀ ਆਰਾਮ ਨਾਲ ਗੱਲ ਹੋ ਰਹੀ ਹੈ। ਜੇ ਇਹੀ ਰਫ਼ਤਾਰ ਤੇਜ਼ ਲੱਗੇ, ਤਾਂ ਇੰਝ ਹੀ ਚੱਲ।",
+ "od-IN": "ଏବେ ବି ଆରାମରେ କଥା ହେଉଛ। ଏହି ବେଗ ଜୋର ଲାଗିଲେ, ଏମିତି ହିଁ ଚାଲ।",
+}
+for lang, text in ENOUGH.items(): FIX_LINES.setdefault(lang, {})["enough"] = text
 def post(path, body):
     r = urllib.request.Request("https://api.sarvam.ai"+path, json.dumps(body).encode(), {"api-subscription-key": KEY, "Content-Type": "application/json"})
     for w in (1, 3, None):
@@ -84,6 +98,7 @@ with cf.ThreadPoolExecutor(4) as ex:
         json.dump({k: out[k] for k in NAMES if k in out}, open(OUT, "w"), ensure_ascii=False, indent=1)
         if lang not in ("en-IN", "hi-IN"):
             print("==", lang); [print("  ", k, "|", o[k], "|", back[k], flush=True) for k in LINES]
+out["en-IN"]["lines"], out["hi-IN"]["lines"] = LINES, HI
 for lang, f in FIX_LINES.items():
     if lang in out: out[lang]["lines"].update(f)
 json.dump({k: out[k] for k in NAMES if k in out}, open(OUT, "w"), ensure_ascii=False, indent=1)

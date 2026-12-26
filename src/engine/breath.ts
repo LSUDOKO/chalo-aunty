@@ -9,7 +9,7 @@ export type Take = { gaps: (number | null)[]; steps: (number | null)[]; coverage
 export type Zone = "easy" | "right" | "hard";
 export type Break = { after: number; seconds: number };
 export type Reading =
-  | { ok: true; zone: Zone; breaks: Break[]; perTen: number; seconds: number; coverage: number }
+  | { ok: true; zone: Zone; breaks: Break[]; seconds: number; coverage: number }
   | { ok: false; coverage: number };
 
 /** A silence counts as a breath when it is this long, and this much longer than at rest. */
@@ -21,8 +21,8 @@ export const MIN_STRETCH = 0.4;
 export const MIN_COVERAGE = 0.6;
 /** "Walk faster" needs stronger proof: nearly every word heard, right up to the end. */
 export const EASY_COVERAGE = 0.85;
-/** More breaks than this per ten seconds of resting speech means "slow down". */
-export const HARD_LIMIT = 2.5;
+/** Breaks allowed per ten seconds of resting speech before Aunty says "slow down". Two for a sentence of usual length. */
+export const HARD_LIMIT = 2.4;
 
 export const tokens = (s: string): string[] =>
   s.toLowerCase().replace(/['’‘]/g, "").replace(/[^\p{L}\p{M}\p{N}\u200c\u200d]+/gu, " ").trim().split(/\s+/).filter(Boolean);
@@ -117,11 +117,12 @@ export function compare(rest: Take, now: Take, hardLimit = HARD_LIMIT): Reading 
     const paused = gap !== null && gap >= MIN_GAP && gap - usual >= MIN_EXTRA;
     return paused || stretch >= MIN_STRETCH ? [{ after, seconds: Math.max(paused ? gap : 0, stretch) }] : [];
   });
-  // No breaks in half a sentence is not "easy": the speaker may have run out of air.
-  if (breaks.length === 0 && !usable(now)) return { ok: false, coverage: now.coverage };
-  const perTen = (breaks.length * 10) / rest.seconds;
-  const zone: Zone = breaks.length === 0 ? "easy" : perTen > hardLimit ? "hard" : "right";
-  return { ok: true, zone, breaks, perTen, seconds: now.seconds, coverage: now.coverage };
+  // A quick talker has a short sentence, but two breaths are still only two breaths, unless they asked Aunty to be stricter.
+  const allowed = Math.max(hardLimit < HARD_LIMIT ? 1 : 2, Math.round((hardLimit * rest.seconds) / 10));
+  const zone: Zone = breaks.length === 0 ? "easy" : breaks.length > allowed ? "hard" : "right";
+  // Someone who stopped partway may have run out of air. "Slow down" is then the only advice that is safe to give.
+  if (zone !== "hard" && !(zone === "easy" ? usable(now) : now.finished)) return { ok: false, coverage: now.coverage };
+  return { ok: true, zone, breaks, seconds: now.seconds, coverage: now.coverage };
 }
 
 /** "That felt easier / harder than she said" nudges the personal limit, within bounds. */

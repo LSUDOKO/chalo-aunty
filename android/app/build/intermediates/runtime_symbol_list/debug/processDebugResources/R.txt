@@ -1,0 +1,5 @@
+int color night 0x7f010000
+int drawable ic_walk 0x7f020000
+int drawable icon_front 0x7f020001
+int mipmap icon 0x7f030000
+int style App 0x7f040000

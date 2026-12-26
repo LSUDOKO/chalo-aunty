@@ -2,7 +2,7 @@ import { baseline, compare, readTake, usable, type Reading, type Take, type Word
 
 export type Heard = { transcript: string; words: Word[]; danger: boolean };
 export type Gossip = { danger: true } | { danger?: false; text: string; audio: string };
-export type Line = "greet" | "rest" | "again" | "jacks" | "easy" | "right" | "hard" | "unclear" | "stop" | "done";
+export type Line = "greet" | "rest" | "again" | "jacks" | "easy" | "enough" | "right" | "hard" | "unclear" | "stop" | "done";
 export type Mode = "aunty" | "you" | "thinking" | "quiet" | "jacks";
 export type Screen = { mode: Mode; line?: Line; text?: string; sentence?: boolean; take?: number; seconds?: number; note?: string };
 
@@ -29,6 +29,8 @@ const TRIES = 2;
 const FIRST_CHECK = 75_000;
 const CHECK_EVERY = 110_000;
 const QUIET = 14_000;
+/** Aunty asks for more speed this often in one walk, then leaves it to you. Not everyone's breath breaks at a brisk walk. */
+const PUSHES = 2;
 
 /** Aunty says the sentence, you say it back. The sentence is always replayed, so we never test memory. */
 async function ask(io: Io, plan: Plan, lead: Line, accept: (t: Take) => boolean, take?: number): Promise<Take | null> {
@@ -68,13 +70,14 @@ export async function calibrate(io: Io, plan: Plan): Promise<Take | null> {
   return baseline(takes);
 }
 
-export async function check(io: Io, plan: Plan, base: Take): Promise<Reading | null> {
+export async function check(io: Io, plan: Plan, base: Take, pushes = 0): Promise<Reading | null> {
   const t = await ask(io, plan, "again", (x) => compare(base, x, plan.limit).ok);
   if (!t) return null;
   const reading = compare(base, t, plan.limit);
   if (reading.ok) {
-    io.show({ mode: "aunty", line: reading.zone });
-    await io.play(reading.zone);
+    const line = reading.zone === "easy" && pushes >= PUSHES ? "enough" : reading.zone;
+    io.show({ mode: "aunty", line });
+    await io.play(line);
   }
   return reading;
 }
@@ -91,16 +94,17 @@ export async function minuteTest(io: Io, plan: Plan): Promise<{ base: Take; read
   return { base, reading: await check(io, plan, base) };
 }
 
-export async function walk(io: Io, plan: Plan, base: Take, minutes: number, before: string, onCheck: (c: Check[]) => void): Promise<Walk> {
+export async function walk(io: Io, plan: Plan, base: Take, minutes: number, before: string, onProgress: (soFar: Walk) => void): Promise<Walk> {
   const start = io.now(), end = start + minutes * 60_000;
   const checks: Check[] = [];
   let last = before, said = "", failures = 0, nextCheck = start + FIRST_CHECK;
+  const soFar = (): Walk => ({ seconds: (io.now() - start) / 1000, checks: [...checks], right: timeIn("right", checks), last });
   io.show({ mode: "aunty", line: "greet" });
   await io.play("greet");
   while (io.now() < end) {
     if (io.now() >= nextCheck) {
-      checks.push({ at: (io.now() - start) / 1000, reading: await check(io, plan, base) });
-      onCheck([...checks]);
+      const pushes = checks.filter((c) => c.reading?.ok && c.reading.zone === "easy").length;
+      checks.push({ at: (io.now() - start) / 1000, reading: await check(io, plan, base, pushes) });
       nextCheck = io.now() + CHECK_EVERY;
     } else {
       try {
@@ -126,6 +130,7 @@ export async function walk(io: Io, plan: Plan, base: Take, minutes: number, befo
         await io.wait(5000);
       }
     }
+    onProgress(soFar());
     if (!said) { // nobody is mid-conversation, so just walk for a bit
       io.show({ mode: "quiet" });
       await io.wait(Math.max(0, Math.min(QUIET, end - io.now())));
@@ -133,8 +138,7 @@ export async function walk(io: Io, plan: Plan, base: Take, minutes: number, befo
   }
   io.show({ mode: "aunty", line: "done" });
   await io.play("done");
-  const seconds = (io.now() - start) / 1000;
-  return { seconds, checks, right: timeIn("right", checks), last };
+  return soFar();
 }
 
 /** Each check speaks for the stretch of walking since the one before it. */
