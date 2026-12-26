@@ -28,6 +28,7 @@
             </intent-filter>
         </activity>
         <service android:name=".WalkService" android:exported="false" android:foregroundServiceType="microphone|mediaPlayback" />
+        <provider android:name=".VoiceNote" android:authorities="${applicationId}.note" android:exported="false" android:grantUriPermissions="true" />
         <receiver android:name=".Reminder" android:exported="false">
             <intent-filter><action android:name="android.intent.action.BOOT_COMPLETED" /></intent-filter>
         </receiver>
