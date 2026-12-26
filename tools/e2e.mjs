@@ -1,0 +1,66 @@
+// Drives the built app in a real Chrome against the real server.
+// The "microphone" plays the example clips whenever the app says it is your turn.
+// Usage: node tools/e2e.mjs http://localhost:5199 [screenshot folder]
+import { chromium } from "playwright";
+const base = process.argv[2] ?? "http://localhost:5199", out = process.argv[3];
+const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH ?? "/usr/bin/google-chrome-stable", args: ["--autoplay-policy=no-user-gesture-required"] });
+const problems = [];
+const fakeMic = () => {
+  let ctx, dest;
+  navigator.mediaDevices.getUserMedia = async () => { ctx = new AudioContext(); dest = ctx.createMediaStreamDestination(); return dest.stream; };
+  window.say = async (url) => { const b = await ctx.decodeAudioData(await (await fetch(url)).arrayBuffer()); const n = new AudioBufferSourceNode(ctx, { buffer: b }); n.connect(dest); n.start(); };
+};
+async function page(name, size) {
+  const p = await (await browser.newContext({ viewport: size, deviceScaleFactor: 1 })).newPage();
+  p.on("console", (m) => m.type() === "error" && problems.push(`${name}: ${m.text()}`));
+  p.on("pageerror", (e) => problems.push(`${name}: ${e.message}`));
+  await p.addInitScript(fakeMic);
+  await p.goto(base);
+  return p;
+}
+const shot = (p, name, full) => out && p.screenshot({ path: `${out}/${name}.jpg`, quality: 80, type: "jpeg", fullPage: full });
+const wide = { width: 1440, height: 900 }, phone = { width: 390, height: 844 };
+const only = process.argv[4]?.split(",");
+const h1 = (p, text) => p.getByRole("heading", { level: 1, name: text }).waitFor({ timeout: 60_000 });
+const begin = async (p, button) => { await p.getByRole("button", { name: button }).click(); await p.getByRole("checkbox").check(); };
+const trail = []; // what the test page showed, printed when it gets stuck
+const answer = async (p, url) => { await h1(p, "Say it back"); await p.waitForTimeout(700); await p.evaluate((u) => window.say(u), url); };
+
+const runs = {
+  async look() {
+    for (const [n, s] of [["wide", wide], ["phone", phone]]) {
+      const p = await page(n, s); await p.waitForTimeout(3000); await shot(p, `home-${n}`);
+      await p.getByRole("slider").fill("3"); await p.waitForTimeout(1500); await p.locator(".demo").scrollIntoViewIfNeeded(); await shot(p, `home-${n}-full`, true);
+      const over = await p.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+      if (over > 0) problems.push(`${n}: page is ${over}px too wide`);
+      if (n === "phone") { await p.getByRole("button", { name: "Go for a walk" }).click(); await p.waitForTimeout(600); await shot(p, "ready-phone"); }
+    }
+  },
+  async example() {
+    const p = await page("example", wide);
+    await p.getByRole("button", { name: /Hear an example/ }).click(); await p.waitForTimeout(2500); await shot(p, "example-session");
+    await h1(p, "That was hard work"); await p.waitForTimeout(1600); await shot(p, "example-result", true);
+    const n = await p.locator(".compare .sentence i[data-s]").count(); if (n !== 4) problems.push(`example: expected 4 breaths, saw ${n}`);
+  },
+  async test() {
+    const p = await page("test", phone);
+    const watch = setInterval(async () => { const s = await p.locator("main").innerText().catch(() => ""); const l = s.split("\n").filter(Boolean).slice(0, 4).join(" / "); if (l !== trail.at(-1)) trail.push(l); }, 500); watch.unref();
+    await begin(p, "Try the two-minute test"); await p.getByRole("button", { name: /start/ }).click();
+    await answer(p, "/example/rest.wav"); await shot(p, "test-you");
+    await p.getByText("Resting take 2").waitFor({ timeout: 60_000 }); await answer(p, "/example/rest.wav");
+    await h1(p, "Jumping jacks"); await p.waitForTimeout(1000); await shot(p, "test-jacks");
+    await answer(p, "/example/after.wav"); await h1(p, "That was hard work"); await p.waitForTimeout(1500); await shot(p, "test-result", true);
+    await p.getByRole("button", { name: "About right" }).click();
+    if (!(await p.evaluate(() => JSON.parse(localStorage["chalo-aunty"]).bases["hi-IN"]))) problems.push("test: resting voice not saved");
+  },
+  async unwell() {
+    const p = await page("unwell", phone);
+    await begin(p, "Go for a walk"); await p.getByRole("button", { name: /start/ }).click();
+    await p.getByRole("button", { name: "I feel unwell" }).click(); await h1(p, "Stop and sit down"); await p.waitForTimeout(500); await shot(p, "stop");
+  },
+};
+await Promise.all(Object.entries(runs).filter(([n]) => !only || only.includes(n)).map(([n, f]) => f().then(() => console.log("ok  ", n), (e) => { problems.push(`${n}: ${e.message.split("\n")[0]}`); })));
+await browser.close();
+if (problems.some((p) => p.startsWith("test"))) console.log(trail.join("\n"));
+problems.forEach((p) => console.log("FAIL", p));
+process.exit(problems.length ? 1 : 0);
