@@ -115,6 +115,8 @@ export function App() {
       }));
     } catch (e) {
       if (signal.aborted) return;
+      // The network gave up partway. What was walked was still walked.
+      if (finish.current && !(e instanceof Danger)) return finish.current();
       finish.current = null;
       if (e instanceof Danger) {
         setView({ name: "stop", lang });

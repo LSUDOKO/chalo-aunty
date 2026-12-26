@@ -48,7 +48,7 @@ select { min-height: 44px; padding: 0 .9rem; border-radius: 99px; border: 1px so
 .hero-text { position: relative; width: min(100% - 2.4rem, 72rem); margin: 0 auto; padding: 6rem 0 3rem; }
 .hero h1 { font-size: clamp(4.4rem, 12.5vw, 11.5rem); font-weight: 500; letter-spacing: -.05em; line-height: .84; margin-left: -.05em; } .hero h1 span { display: block; } .hero h1 span + span { margin-left: .02em; }
 .lead { font-weight: 300; font-size: clamp(1.15rem, 1.6vw, 1.35rem); line-height: 1.55; } .hero .lead { margin-top: 1.9rem; max-width: 27rem; }
-.speaks { display: inline-flex; gap: .8rem; align-items: center; margin-top: 1.4rem; color: var(--soft); }
+.speaks { display: flex; width: fit-content; gap: .8rem; align-items: center; margin-top: 1.4rem; color: var(--soft); }
 
 .problem { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(2rem, 5vw, 4.5rem); align-items: center; } .problem .torn { position: relative; aspect-ratio: 6 / 5; border-radius: 0 22px 22px 0; overflow: hidden; } .problem .torn img { width: 100%; height: 100%; object-fit: cover; }
 dl { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-top: 2rem; } dt { font-size: clamp(2.8rem, 5vw, 4rem); font-weight: 600; letter-spacing: -.04em; line-height: 1; color: var(--lamp); } dd { margin: .5rem 0 0; line-height: 1.4; }

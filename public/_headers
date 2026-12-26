@@ -2,6 +2,6 @@
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: microphone=(self), screen-wake-lock=(self), camera=(), geolocation=()
-  Content-Security-Policy: default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; script-src 'self' blob:; worker-src 'self' blob:; frame-ancestors 'none'; base-uri 'none'
+  Content-Security-Policy: default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; media-src 'self' data:; script-src 'self' blob:; worker-src 'self' blob:; frame-ancestors 'none'; base-uri 'none'
 /voice/*
   Cache-Control: public, max-age=86400

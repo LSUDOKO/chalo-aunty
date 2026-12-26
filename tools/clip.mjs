@@ -8,7 +8,7 @@ const [base, out] = process.argv.slice(2), dir = mkdtempSync(`${tmpdir()}/clip-`
 const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH ?? "/usr/bin/google-chrome-stable", args: ["--autoplay-policy=no-user-gesture-required"] });
 const context = await browser.newContext({ viewport: size, recordVideo: { dir, size } }), p = await context.newPage(), t0 = Date.now(), now = () => (Date.now() - t0) / 1000;
 await p.addInitScript(() => { const start = AudioBufferSourceNode.prototype.start; window.starts = []; AudioBufferSourceNode.prototype.start = function (...a) { window.starts.push([Date.now(), this.buffer.duration]); return start.apply(this, a); }; });
-await p.goto(base); await p.waitForTimeout(1500); await p.getByRole("button", { name: /Hear an example/ }).click();
+await p.goto(base); await p.waitForTimeout(1500); await p.getByRole("button", { name: "Hear how she does it" }).click();
 await p.getByRole("heading", { name: "That was hard work" }).waitFor({ timeout: 60_000 }); await p.waitForTimeout(6500);
 const starts = (await p.evaluate(() => window.starts)).map(([t]) => (t - t0) / 1000), end = now(), video = await p.video().path();
 await context.close(); await browser.close();
