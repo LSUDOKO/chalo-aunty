@@ -13,6 +13,7 @@ want "help by phrase" true "$(curl -s -m 40 "${H[@]}" -X POST "$B/api/gossip?lan
 R=$(curl -s -m 60 "${H[@]}" -X POST "$B/api/gossip?lang=hi-IN" -d '{"said":"फिर शर्मा जी ने क्या किया?","before":""}'); echo "aunty: $(jq -r '.text // .error' <<<"$R")"
 want "gossip has a voice" true "$(jq '(.audio|length) > 5000' <<<"$R")"
 R=$(curl -s -m 60 "${H[@]}" -X POST "$B/api/gossip?lang=en-IN" -d '{"said":"","before":"","episode":2,"beat":"cliff"}'); echo "cliff: $(jq -r '.text // .error' <<<"$R")"
+want "English stays English" true "$(jq '.text|ascii_downcase|test("(^| )(the|and|was|is) ")' <<<"$R")"
 want "story knows tonight's episode" true "$(jq '.text|test("cat|marigold|Rao";"i")' <<<"$R")"
 want "note without a walk" 400 "$(code "${H[@]}" -X POST "$B/api/note?lang=en-IN" -d '{"minutes":0}')"
 R=$(curl -s -m 60 "${H[@]}" -X POST "$B/api/note?lang=hi-IN" -d '{"minutes":12,"walks":3,"episode":2}'); echo "note: $(jq -r '.text // .error' <<<"$R")"

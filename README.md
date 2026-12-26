@@ -40,15 +40,15 @@ No watch, no strap, no heart rate sensor. She speaks Hindi, English, Bengali, Ta
 ## Why you come back tomorrow
 
 - **Seven evenings, one secret.** Each walk is one episode of a colony mystery. Aunty reacts to what you say, and always stops at the best part.
-- **A voice note for the family.** After a walk she records a short message in your language about how long you walked. You hear it first, then share it on WhatsApp or anywhere else. The server refuses a note whose numbers do not match the walk.
-- **An evening reminder**, at the time you choose, in the Android app.
-- **Buttons in your language.** Every walking screen comes in all eleven languages.
+- **A voice note for the family.** After a walk she records a short message in your language about how long you walked. You hear it first, then share it on WhatsApp or anywhere else. The words are fixed and only the numbers change, so the note never claims more than what happened.
+- **An evening reminder**, at about the time you choose, in the Android app.
+- **Buttons in your language.** Every walking screen comes in all eleven languages. Pick a language beside "Aunty speaks".
 
 ## What Sarvam does
 
 - **Saaras v4** hears the sentence. Its word timings are the sensor: the app has no other way to know how hard you are working.
 - **Bulbul v4 Flash** is Aunty's voice.
-- **Sarvam 105B** tells the story, answers what you say, picks up where the last walk ended, and writes the family note.
+- **Sarvam 105B** tells the story, answers what you say and picks up where the last walk ended. A reply in the wrong language or script is thrown away and asked for again.
 - **Prism** judges whether off-script talk means you feel unwell, alongside a phrase list in 11 languages. Either one stops the walk and shows 112.
 
 ## How the breath reading works

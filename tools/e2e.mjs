@@ -12,7 +12,7 @@ const fakeMic = () => {
 };
 async function page(name, size) {
   const p = await (await browser.newContext({ viewport: size, deviceScaleFactor: 1 })).newPage();
-  p.on("console", (m) => m.type() === "error" && problems.push(`${name}: ${m.text()}`));
+  p.on("console", (m) => m.type() === "error" && !m.text().includes("ERR_INTERNET_DISCONNECTED") && problems.push(`${name}: ${m.text()}`));
   p.on("pageerror", (e) => problems.push(`${name}: ${e.message}`));
   await p.addInitScript(fakeMic);
   await p.goto(base);
@@ -85,6 +85,19 @@ const runs = {
     await p.getByRole("button", { name: "Send the family a voice note" }).click(); await p.locator("audio").waitFor({ timeout: 40_000 });
     console.log(`     family note: ${await p.locator(".family p").innerText()}`); await shot(p, "walk-note", true);
     await p.getByRole("button", { name: "Done" }).click(); await p.waitForTimeout(900); await p.locator(".week").scrollIntoViewIfNeeded(); await shot(p, "home-week", true);
+  },
+  // Picking a language on the ordinary page changes the walking screens too.
+  async language() {
+    const p = await page("language", phone); await p.locator(".hero select").selectOption("ta-IN"); await p.locator("[data-go=walk]").click();
+    await p.locator("form.card").waitFor(); const title = await p.locator("form.card h1").innerText(); if (!/[\u0b80-\u0bff]/.test(title)) problems.push(`language: the Tamil page says ${title}`);
+  },
+  // Losing the connection two minutes in must not lose the walk.
+  async offline() {
+    const p = await page("offline", phone);
+    await p.addInitScript(() => { const real = performance.now.bind(performance); let skip = 0; window.jump = (ms) => { skip += ms; }; performance.now = () => real() + skip; const base = JSON.parse(localStorage["chalo-aunty"] ?? "null"); if (!base) localStorage["chalo-aunty"] = JSON.stringify({ lang: "en-IN", own: false, remind: -1, limit: 2.4, turn: 0, consent: true, walks: [], bases: { "en-IN": { index: 0, at: Date.now(), take: { gaps: [], steps: [], coverage: 1, finished: true, seconds: 8 } } } }); });
+    await p.goto(`${base}/?app`); await p.locator("[data-go=walk]").click(); await p.locator('.session[data-mode="you"]').waitFor({ timeout: 60_000 });
+    await p.evaluate(() => window.jump(65_000)); await p.locator('.session[data-mode="quiet"]').waitFor({ timeout: 40_000 }); await p.context().setOffline(true);
+    await h1(p, /minutes with Aunty/, 150_000); if ((await p.evaluate(() => JSON.parse(localStorage["chalo-aunty"]).walks.length)) !== 1) problems.push("offline: the walk was lost");
   },
   // The installed app: tonight's screen in every language, nothing cut off.
   async tonight() {
