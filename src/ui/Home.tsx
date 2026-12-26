@@ -72,8 +72,9 @@ export function Home({ saved, keep, onPick }: { saved: Saved; keep(p: Partial<Sa
             <button className="soft" data-go="walk" onClick={() => onPick("walk")}>Start tonight's walk</button>
           </div>
           <label className="speaks">Aunty speaks
-            <select value={saved.lang} onChange={(e) => keep({ lang: e.target.value as Lang })}>{Object.entries(VOICES).map(([code, v]) => <option key={code} value={code} lang={code}>{v.name}</option>)}</select>
+            <select value={saved.lang} onChange={(e) => keep({ lang: e.target.value as Lang, own: e.target.value !== "en-IN" })}>{Object.entries(VOICES).map(([code, v]) => <option key={code} value={code} lang={code}>{v.name}</option>)}</select>
           </label>
+          {saved.lang !== "en-IN" && <label className="speaks">Buttons in {VOICES[saved.lang].name} too <input type="checkbox" role="switch" checked={saved.own} onChange={(e) => keep({ own: e.target.checked })} /></label>}
         </div>
       </section>
 
