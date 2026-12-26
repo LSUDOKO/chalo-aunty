@@ -1,0 +1,34 @@
+plugins { id 'com.android.application' }
+
+// The signing key stays outside the repository. Without it, a release build is left unsigned.
+def keyFile = file(System.getenv('CHALO_KEYS') ?: "${System.properties['user.home']}/.chalo-aunty/keystore.properties")
+def keys = new Properties()
+if (keyFile.exists()) keyFile.withInputStream { keys.load(it) }
+
+android {
+    namespace 'app.chaloaunty'
+    compileSdk 36
+    buildFeatures { buildConfig true }
+    defaultConfig {
+        applicationId 'app.chaloaunty'
+        minSdk 29
+        targetSdk 36
+        versionCode 1
+        versionName '1.0'
+        buildConfigField 'String', 'HOME', '"https://chalo-aunty.adoranto737.workers.dev"'
+    }
+    signingConfigs {
+        if (keyFile.exists()) release {
+            storeFile file(keys.storeFile)
+            storePassword keys.storePassword
+            keyAlias keys.keyAlias
+            keyPassword keys.storePassword
+        }
+    }
+    buildTypes {
+        release { if (keyFile.exists()) signingConfig signingConfigs.release }
+        // Debug builds talk to `wrangler dev` through `adb reverse tcp:5199 tcp:5199`.
+        debug { applicationIdSuffix '.debug'; buildConfigField 'String', 'HOME', '"http://localhost:5199"' }
+    }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+}
