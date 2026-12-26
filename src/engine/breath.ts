@@ -57,9 +57,21 @@ function align(target: string[], heard: string[]): number[] {
   return out;
 }
 
+/** Saaras may write one word as two ("गरमागरम" as "गर्मा गर्म"). Said without a pause, they are put back together. */
+function rejoin(target: string[], heard: Word[]): Word[] {
+  const likeness = (s: string) => Math.max(...target.map((t) => similarity(s, t)));
+  const out: Word[] = [];
+  for (const w of heard) {
+    const p = out.at(-1), joined = p && p.text + w.text;
+    if (p && joined && p.end !== null && w.start !== null && w.start - p.end < MIN_GAP && likeness(joined) > Math.max(0.6, likeness(p.text), likeness(w.text))) out[out.length - 1] = { text: joined, start: p.start, end: w.end };
+    else out.push(w);
+  }
+  return out;
+}
+
 export function readTake(sentence: string, words: Word[]): Take {
   const target = tokens(sentence);
-  const heard = words.flatMap((w) => tokens(w.text).map((text) => ({ text, start: w.start, end: w.end })));
+  const heard = rejoin(target, words.flatMap((w) => tokens(w.text).map((text) => ({ text, start: w.start, end: w.end }))));
   const match = align(target, heard.map((w) => w.text));
   const gaps = new Array<number | null>(target.length).fill(null);
   const steps = [...gaps];
