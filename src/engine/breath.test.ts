@@ -1,4 +1,7 @@
 import { describe, expect, it } from "vitest";
+import speech from "../data/speech.json";
+import after from "./fixtures/after.json";
+import sitting from "./fixtures/rest.json";
 import { baseline, compare, nudge, readTake, tokens, type Word } from "./breath";
 
 const S = "कल शाम को शर्मा जी की बेटी नई लाल गाड़ी में बैठकर बाज़ार गई और जलेबी लेकर आई";
@@ -64,5 +67,15 @@ describe("breath engine", () => {
     let l = 2.5;
     for (let i = 0; i < 9; i++) l = nudge(l, "harder");
     expect(l).toBe(1.2);
+  });
+  it("finds a breath that Saaras hid inside a stretched word (real API output)", () => {
+    const s = speech["hi-IN"].sentences[0]!;
+    const r = compare(readTake(s, sitting.words), readTake(s, after.words));
+    expect(r.ok && r.breaks.map((b) => b.after)).toEqual([4, 9, 14, 19]);
+    r.ok && r.breaks.forEach((b) => expect(b.seconds).toBeGreaterThan(0.45));
+  });
+  it("does not call slow, even speech breathless", () => {
+    const slow = say().map((w) => ({ ...w, start: w.start! * 1.4, end: w.end! * 1.4 }));
+    expect(compare(rest, readTake(S, slow))).toMatchObject({ zone: "easy" });
   });
 });

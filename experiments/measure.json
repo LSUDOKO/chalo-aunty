@@ -1,0 +1,246 @@
+{
+ "clips": 33,
+ "untouched": {
+  "read": 33,
+  "falseAlarms": 0
+ },
+ "broken": {
+  "read": 33,
+  "breaths": 99,
+  "found": 97,
+  "extra": 0
+ },
+ "rows": [
+  {
+   "lang": "bn-IN",
+   "i": 0,
+   "falseAlarms": 0,
+   "found": 3,
+   "extra": 0
+  },
+  {
+   "lang": "bn-IN",
+   "i": 1,
+   "falseAlarms": 0,
+   "found": 3,
+   "extra": 0
+  },
+  {
+   "lang": "bn-IN",
+   "i": 2,
+   "falseAlarms": 0,
+   "found": 3,
+   "extra": 0
+  },
+  {
+   "lang": "en-IN",
+   "i": 0,
+   "falseAlarms": 0,
+   "found": 3,
+   "extra": 0
+  },
+  {
+   "lang": "en-IN",
+   "i": 1,
+   "falseAlarms": 0,
+   "found": 3,
+   "extra": 0
+  },
+  {
+   "lang": "en-IN",
+   "i": 2,
+   "falseAlarms": 0,
+   "found": 3,
+   "extra": 0
+  },
+  {
+   "lang": "gu-IN",
+   "i": 0,
+   "falseAlarms": 0,
+   "found": 3,
+   "extra": 0
+  },
+  {
+   "lang": "gu-IN",
+   "i": 1,
+   "falseAlarms": 0,
+   "found": 3,
+   "extra": 0
+  },
+  {
+   "lang": "gu-IN",
+   "i": 2,
+   "falseAlarms": 0,
+   "found": 3,
+   "extra": 0
+  },
+  {
+   "lang": "hi-IN",
+   "i": 0,
+   "falseAlarms": 0,
+   "found": 3,
+   "extra": 0
+  },
+  {
+   "lang": "hi-IN",
+   "i": 1,
+   "falseAlarms": 0,
+   "found": 3,
+   "extra": 0
+  },
+  {
+   "lang": "hi-IN",
+   "i": 2,
+   "falseAlarms": 0,
+   "found": 3,
+   "extra": 0
+  },
+  {
+   "lang": "kn-IN",
+   "i": 0,
+   "falseAlarms": 0,
+   "found": 3,
+   "extra": 0
+  },
+  {
+   "lang": "kn-IN",
+   "i": 1,
+   "falseAlarms": 0,
+   "found": 3,
+   "extra": 0
+  },
+  {
+   "lang": "kn-IN",
+   "i": 2,
+   "falseAlarms": 0,
+   "found": 3,
+   "extra": 0
+  },
+  {
+   "lang": "ml-IN",
+   "i": 0,
+   "falseAlarms": 0,
+   "found": 3,
+   "extra": 0
+  },
+  {
+   "lang": "ml-IN",
+   "i": 1,
+   "falseAlarms": 0,
+   "found": 3,
+   "extra": 0
+  },
+  {
+   "lang": "ml-IN",
+   "i": 2,
+   "falseAlarms": 0,
+   "found": 3,
+   "extra": 0
+  },
+  {
+   "lang": "mr-IN",
+   "i": 0,
+   "falseAlarms": 0,
+   "found": 3,
+   "extra": 0
+  },
+  {
+   "lang": "mr-IN",
+   "i": 1,
+   "falseAlarms": 0,
+   "found": 3,
+   "extra": 0
+  },
+  {
+   "lang": "mr-IN",
+   "i": 2,
+   "falseAlarms": 0,
+   "found": 3,
+   "extra": 0
+  },
+  {
+   "lang": "od-IN",
+   "i": 0,
+   "falseAlarms": 0,
+   "found": 3,
+   "extra": 0
+  },
+  {
+   "lang": "od-IN",
+   "i": 1,
+   "falseAlarms": 0,
+   "found": 3,
+   "extra": 0
+  },
+  {
+   "lang": "od-IN",
+   "i": 2,
+   "falseAlarms": 0,
+   "found": 3,
+   "extra": 0
+  },
+  {
+   "lang": "pa-IN",
+   "i": 0,
+   "falseAlarms": 0,
+   "found": 3,
+   "extra": 0
+  },
+  {
+   "lang": "pa-IN",
+   "i": 1,
+   "falseAlarms": 0,
+   "found": 3,
+   "extra": 0
+  },
+  {
+   "lang": "pa-IN",
+   "i": 2,
+   "falseAlarms": 0,
+   "found": 3,
+   "extra": 0
+  },
+  {
+   "lang": "ta-IN",
+   "i": 0,
+   "falseAlarms": 0,
+   "found": 3,
+   "extra": 0
+  },
+  {
+   "lang": "ta-IN",
+   "i": 1,
+   "falseAlarms": 0,
+   "found": 2,
+   "extra": 0
+  },
+  {
+   "lang": "ta-IN",
+   "i": 2,
+   "falseAlarms": 0,
+   "found": 3,
+   "extra": 0
+  },
+  {
+   "lang": "te-IN",
+   "i": 0,
+   "falseAlarms": 0,
+   "found": 3,
+   "extra": 0
+  },
+  {
+   "lang": "te-IN",
+   "i": 1,
+   "falseAlarms": 0,
+   "found": 2,
+   "extra": 0
+  },
+  {
+   "lang": "te-IN",
+   "i": 2,
+   "falseAlarms": 0,
+   "found": 3,
+   "extra": 0
+  }
+ ]
+}
