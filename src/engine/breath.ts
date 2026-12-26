@@ -1,8 +1,11 @@
 /** Turns Saaras word times into "where did your breath break the sentence". No I/O here. */
 
 export type Word = { text: string; start: number | null; end: number | null };
-/** gaps[i] is the silence after target word i in seconds, or null when we cannot know it. */
-export type Take = { gaps: (number | null)[]; coverage: number; finished: boolean; seconds: number };
+/**
+ * gaps[i] is the silence after target word i, steps[i] the time from its start to the start of the next word.
+ * Both are in seconds, and null when we cannot know them.
+ */
+export type Take = { gaps: (number | null)[]; steps: (number | null)[]; coverage: number; finished: boolean; seconds: number };
 export type Zone = "easy" | "right" | "hard";
 export type Break = { after: number; seconds: number };
 export type Reading =
@@ -12,6 +15,8 @@ export type Reading =
 /** A silence counts as a breath when it is this long, and this much longer than at rest. */
 export const MIN_GAP = 0.3;
 export const MIN_EXTRA = 0.25;
+/** Saaras sometimes stretches a word over the breath after it, so a step this much longer than at rest counts too. */
+export const MIN_STRETCH = 0.4;
 /** Below this share of the sentence heard, we ask again instead of guessing. */
 export const MIN_COVERAGE = 0.6;
 /** "Walk faster" needs stronger proof: nearly every word heard, right up to the end. */
@@ -57,6 +62,7 @@ export function readTake(sentence: string, words: Word[]): Take {
   const heard = words.flatMap((w) => tokens(w.text).map((text) => ({ text, start: w.start, end: w.end })));
   const match = align(target, heard.map((w) => w.text));
   const gaps = new Array<number | null>(target.length).fill(null);
+  const steps = [...gaps];
   let last = -1; // index in `heard` of the previous word that matched the sentence
   heard.forEach((_, i) => {
     if (match[i]! < 0) return;
@@ -69,25 +75,28 @@ export function readTake(sentence: string, words: Word[]): Take {
         gap = gap === null || end === null || start === null ? null : Math.max(gap, start - end);
       }
       gaps[match[last]!] = gap;
+      const from = heard[last]!.start, to = heard[i]!.start;
+      if (i === last + 1 && from !== null && to !== null) steps[match[last]!] = to - from;
     }
     last = i;
   });
   const timed = words.filter((w) => w.start !== null && w.end !== null);
   return {
-    gaps,
+    gaps, steps,
     coverage: target.length ? match.filter((m) => m >= 0).length / target.length : 0,
     finished: last >= 0 && match[last]! >= target.length - 2,
     seconds: timed.length ? timed.at(-1)!.end! - timed[0]!.start! : 0,
   };
 }
 
+const longest = (rows: (number | null)[][]): (number | null)[] =>
+  rows[0]!.map((_, i) => rows.reduce<number | null>((m, r) => (r[i] == null ? m : Math.max(m ?? 0, r[i])), null));
+
 /** Several resting takes become one baseline: the longest natural pause at each spot. */
 export function baseline(takes: Take[]): Take {
   return {
-    gaps: takes[0]!.gaps.map((_, i) => takes.reduce<number | null>((m, t) => {
-      const g = t.gaps[i] ?? null;
-      return g === null ? m : Math.max(m ?? 0, g);
-    }, null)),
+    gaps: longest(takes.map((t) => t.gaps)),
+    steps: longest(takes.map((t) => t.steps)),
     coverage: Math.min(...takes.map((t) => t.coverage)),
     finished: takes.every((t) => t.finished),
     seconds: takes.reduce((s, t) => s + t.seconds, 0) / takes.length,
@@ -99,8 +108,15 @@ export const usable = (t: Take): boolean => t.finished && t.coverage >= EASY_COV
 
 export function compare(rest: Take, now: Take, hardLimit = HARD_LIMIT): Reading {
   if (now.coverage < MIN_COVERAGE || rest.seconds <= 0) return { ok: false, coverage: now.coverage };
-  const breaks = now.gaps.flatMap((gap, after) =>
-    gap !== null && gap >= MIN_GAP && gap - (rest.gaps[after] ?? 0) >= MIN_EXTRA ? [{ after, seconds: gap }] : []);
+  // Talking slower all the way through is not breathlessness, so the resting steps are scaled to today's tempo.
+  const ratios = now.steps.flatMap((s, i) => (s && rest.steps[i] ? [s / rest.steps[i]] : [])).sort((a, b) => a - b);
+  const tempo = Math.max(1, ratios[ratios.length >> 1] ?? 1);
+  const breaks = now.gaps.flatMap((gap, after): Break[] => {
+    const usual = rest.gaps[after] ?? 0, step = now.steps[after], atRest = rest.steps[after];
+    const stretch = step != null && atRest != null ? step - atRest * tempo : 0;
+    const paused = gap !== null && gap >= MIN_GAP && gap - usual >= MIN_EXTRA;
+    return paused || stretch >= MIN_STRETCH ? [{ after, seconds: Math.max(paused ? gap : 0, stretch) }] : [];
+  });
   // No breaks in half a sentence is not "easy": the speaker may have run out of air.
   if (breaks.length === 0 && !usable(now)) return { ok: false, coverage: now.coverage };
   const perTen = (breaks.length * 10) / rest.seconds;
