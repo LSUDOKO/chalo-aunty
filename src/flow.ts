@@ -2,6 +2,8 @@ import { baseline, compare, readTake, usable, type Reading, type Take, type Word
 
 export type Heard = { transcript: string; words: Word[]; danger: boolean };
 export type Gossip = { danger: true } | { danger?: false; text: string; audio: string };
+/** Where we are in tonight's episode. */
+export type Beat = "open" | "middle" | "cliff";
 export type Line = "greet" | "rest" | "again" | "jacks" | "easy" | "enough" | "right" | "hard" | "unclear" | "stop" | "done";
 export type Mode = "aunty" | "you" | "thinking" | "quiet" | "jacks";
 export type Screen = { mode: Mode; line?: Line; text?: string; sentence?: boolean; take?: number; seconds?: number; note?: string };
@@ -12,7 +14,7 @@ export type Io = {
   speak(mp3: string): Promise<void>;
   record(kind: "sentence" | "chat"): Promise<Blob | null>;
   listen(wav: Blob, sentence?: number): Promise<Heard>;
-  gossip(said: string, before: string): Promise<Gossip>;
+  gossip(said: string, before: string, beat: Beat): Promise<Gossip>;
   wait(ms: number): Promise<void>;
   now(): number;
   show(s: Screen): void;
@@ -31,6 +33,8 @@ const CHECK_EVERY = 110_000;
 const QUIET = 14_000;
 /** Aunty asks for more speed this often in one walk, then leaves it to you. Not everyone's breath breaks at a brisk walk. */
 const PUSHES = 2;
+/** With this little time left, Aunty stops at the most interesting moment. */
+const CLIFF = 45_000;
 
 /** Aunty says the sentence, you say it back. The sentence is always replayed, so we never test memory. */
 async function ask(io: Io, plan: Plan, lead: Line, accept: (t: Take) => boolean, take?: number): Promise<Take | null> {
@@ -97,7 +101,7 @@ export async function minuteTest(io: Io, plan: Plan): Promise<{ base: Take; read
 export async function walk(io: Io, plan: Plan, base: Take, minutes: number, before: string, onProgress: (soFar: Walk) => void): Promise<Walk> {
   const start = io.now(), end = start + minutes * 60_000;
   const checks: Check[] = [];
-  let last = before, said = "", failures = 0, nextCheck = start + FIRST_CHECK;
+  let last = before, said = "", beat: Beat = "open", failures = 0, nextCheck = start + FIRST_CHECK;
   const soFar = (): Walk => ({ seconds: (io.now() - start) / 1000, checks: [...checks], right: timeIn("right", checks), last });
   io.show({ mode: "aunty", line: "greet" });
   await io.play("greet");
@@ -109,11 +113,18 @@ export async function walk(io: Io, plan: Plan, base: Take, minutes: number, befo
     } else {
       try {
         io.show({ mode: "thinking" });
-        const g = await io.gossip(said, last);
+        if (beat === "middle" && end - io.now() < CLIFF) beat = "cliff";
+        const g = await io.gossip(said, last, beat);
         if (g.danger) throw new Danger();
         last = g.text;
         io.show({ mode: "aunty", text: g.text });
         await io.speak(g.audio);
+        if (beat === "cliff") { // leave it hanging, and walk the last few steps in peace
+          io.show({ mode: "quiet" });
+          await io.wait(Math.max(0, end - io.now()));
+          break;
+        }
+        beat = "middle";
         io.show({ mode: "you" });
         const wav = await io.record("chat");
         said = "";
