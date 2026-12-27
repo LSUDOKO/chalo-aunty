@@ -1,5 +1,6 @@
 import { DurableObject } from "cloudflare:workers";
 import speech from "../src/data/speech.json";
+import { readAdvice } from "../src/engine/advice";
 import { inTongue } from "../src/engine/tongue";
 import { EPISODES } from "../src/data/episodes";
 import notes from "../src/data/notes.json";
@@ -35,15 +36,15 @@ export class Meter extends DurableObject<Env> {
   }
 }
 
-async function sarvam<T>(env: Env, path: string, body: FormData | object): Promise<T> {
+async function sarvam<T>(env: Env, path: string, body?: FormData | object): Promise<T> {
   const form = body instanceof FormData;
   for (let attempt = 0; ; attempt++) {
     let res: Response;
     try {
       res = await fetch(SARVAM + path, {
-        method: "POST",
-        headers: { "api-subscription-key": env.SARVAM_API_KEY, ...(form ? {} : { "content-type": "application/json" }) },
-        body: form ? body : JSON.stringify(body),
+        method: body ? "POST" : "GET",
+        headers: { "api-subscription-key": env.SARVAM_API_KEY, ...(form || !body ? {} : { "content-type": "application/json" }) },
+        body: form || !body ? body : JSON.stringify(body),
         signal: AbortSignal.timeout(15_000),
       });
     } catch (e) {
@@ -122,6 +123,21 @@ async function speak(env: Env, text: string, lang: Lang): Promise<string> {
   return voice.audios[0]!;
 }
 
+/** Her words in English, for family and friends who do not speak her language. The walk goes on without it.
+ *  105B and not a translate model: it knows tonight's story, so "another name on the box" does not become "another person in the box". */
+async function meaning(env: Env, text: string, episode: number): Promise<string | null> {
+  try {
+    const english = await write(env, [
+      { role: "system", content: `You write English subtitles for a gossipy neighbourhood aunty. Put her words into natural, simple English. Keep every fact and name, add nothing, and reply with only the English. What she is talking about: ${EPISODES[episode]!.seed}` },
+      { role: "user", content: text },
+    ], 0);
+    return inTongue(english, "en-IN") ? english : null;
+  } catch (e) {
+    console.error("english", String(e));
+    return null;
+  }
+}
+
 async function gossip(req: Request, env: Env, _url: URL, lang: Lang) {
   const b = (await req.json().catch(() => null)) as Record<string, unknown> | null;
   const said = clean(b?.said), before = clean(b?.before);
@@ -140,7 +156,34 @@ async function gossip(req: Request, env: Env, _url: URL, lang: Lang) {
   let text = await write(env, messages, 0.8);
   if (!inTongue(text, lang)) text = await write(env, messages, 0.3);
   if (!inTongue(text, lang)) throw new Refusal(502, "Aunty lost her words. Try again.");
-  return { text, audio: await speak(env, text, lang) };
+  const [audio, english] = await Promise.all([speak(env, text, lang), b?.english === true && lang !== "en-IN" ? meaning(env, text, episode) : null]);
+  return { text, audio, english };
+}
+
+const FIELDS = {
+  walk_advice: { type: "string", description: "The exact words on the page that tell the patient to walk, copied as written. Empty if the page does not mention walking." },
+  walk_minutes: { type: "integer", description: "How many minutes to walk each time, only if a number of minutes for walking is written. 0 if not written." },
+  must_not_walk: { type: "boolean", description: "True only if the page tells the patient to rest, or not to walk or exercise." },
+  care: { type: "string", description: "The exact words on the page that warn about movement or activity, for example no stairs. Empty if none." },
+};
+/** Reads a photo of a doctor's note. Only its words about walking come back, and nothing is kept here. */
+async function advice(req: Request, env: Env) {
+  const photo = await req.arrayBuffer();
+  if (photo.byteLength > MAX_AUDIO) throw new Refusal(413, "That photo is too large.");
+  const [a, b] = new Uint8Array(photo);
+  if (photo.byteLength < 2_000 || a !== 0xff || b !== 0xd8) throw new Refusal(400, "Send a photo.");
+  const form = new FormData();
+  form.set("file", new File([photo], "note.jpg", { type: "image/jpeg" }));
+  form.set("schema", JSON.stringify({ type: "object", properties: FIELDS }));
+  form.set("mode", "basic");
+  const job = "/doc-ai/v1/job/", { job_id } = await sarvam<{ job_id: string }>(env, `${job}extract`, form);
+  for (const stop = Date.now() + 40_000; Date.now() < stop; ) {
+    await new Promise((r) => setTimeout(r, 1500));
+    const { status } = await sarvam<{ status: string }>(env, `${job}${job_id}/status`);
+    if (status === "completed" || status === "partially_completed") return readAdvice((await sarvam<{ result?: Record<string, unknown> }>(env, `${job}${job_id}/results`)).result);
+    if (status === "failed" || status === "rejected") throw new Refusal(502, "That photo could not be read. Try a sharper one.");
+  }
+  throw new Refusal(504, "Reading the note took too long. Try again.");
 }
 
 /** A voice note to send home. Fixed words with the walk's real numbers in them, so it can never say more than what happened. */
@@ -152,7 +195,7 @@ async function note(req: Request, env: Env, _url: URL, lang: Lang) {
   return { text, audio: await speak(env, text, lang) };
 }
 
-const ROUTES: Record<string, (req: Request, env: Env, url: URL, lang: Lang) => Promise<object>> = { "/api/listen": listen, "/api/gossip": gossip, "/api/note": note };
+const ROUTES: Record<string, (req: Request, env: Env, url: URL, lang: Lang) => Promise<object>> = { "/api/listen": listen, "/api/gossip": gossip, "/api/note": note, "/api/advice": advice };
 
 export default {
   async fetch(req, env): Promise<Response> {
