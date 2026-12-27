@@ -99,6 +99,9 @@ const runs = {
     if (!(await ten.isChecked())) problems.push("doctor: minutes changed without asking");
     await p.locator(".slip .go").click(); if (!(await p.getByRole("radio", { name: "20 min" }).isChecked())) problems.push("doctor: 20 minutes not set");
     await p.waitForTimeout(400); await shot(p, "doctor", true);
+    await p.locator('.doctor input[type="file"]').setInputFiles("tools/rest-note.jpg"); await p.locator('.slip[data-kind="stop"]').waitFor({ timeout: 60_000 });
+    if (!(await p.locator(".go.big").isDisabled())) problems.push("doctor: a walk can start although the note says rest");
+    await shot(p, "doctor-rest", true); await p.locator(".slip .link").click(); if (await p.locator(".go.big").isDisabled()) problems.push("doctor: removing the note does not free the button");
   },
   // Losing the connection two minutes in must not lose the walk.
   async offline() {
