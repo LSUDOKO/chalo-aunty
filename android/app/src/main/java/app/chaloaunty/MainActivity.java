@@ -2,6 +2,7 @@ package app.chaloaunty;
 
 import android.Manifest;
 import android.app.Activity;
+import android.content.ActivityNotFoundException;
 import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageManager;
@@ -14,6 +15,7 @@ import android.view.View;
 import android.view.WindowInsets;
 import android.webkit.JavascriptInterface;
 import android.webkit.PermissionRequest;
+import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
 import android.webkit.WebResourceError;
 import android.webkit.WebResourceRequest;
@@ -26,12 +28,13 @@ import java.io.IOException;
 
 /** Shows Chalo Aunty and keeps a walk going after the screen goes dark. */
 public class MainActivity extends Activity {
-    private static final int MIC = 1, NOTIFY = 2;
+    private static final int MIC = 1, NOTIFY = 2, PHOTO = 3;
     private static final int NIGHT = Color.rgb(20, 12, 30);
     static MainActivity open;
 
     private WebView web;
     private PermissionRequest waiting;
+    private ValueCallback<Uri[]> photo;
 
     /** A hidden page has its timers slowed, which would break a walk, so the page is never told it is hidden. */
     private static class PocketWebView extends WebView {
@@ -78,6 +81,14 @@ public class MainActivity extends Activity {
                 waiting = r;
                 requestPermissions(new String[] { Manifest.permission.RECORD_AUDIO }, MIC);
             }
+            /** The doctor's note. Android's own picker hands over the one photo you choose, so no storage permission is needed. */
+            @Override public boolean onShowFileChooser(WebView v, ValueCallback<Uri[]> chosen, FileChooserParams p) {
+                if (photo != null) photo.onReceiveValue(null);
+                photo = chosen;
+                try { startActivityForResult(new Intent(Intent.ACTION_GET_CONTENT).addCategory(Intent.CATEGORY_OPENABLE).setType("image/*"), PHOTO); }
+                catch (ActivityNotFoundException e) { photo = null; return false; }
+                return true;
+            }
             @Override public void onPermissionRequestCanceled(PermissionRequest r) { waiting = null; }
         });
         FrameLayout root = new FrameLayout(this);
@@ -103,6 +114,13 @@ public class MainActivity extends Activity {
         if (results.length > 0 && results[0] == PackageManager.PERMISSION_GRANTED) waiting.grant(waiting.getResources());
         else waiting.deny();
         waiting = null;
+    }
+
+    @Override protected void onActivityResult(int code, int result, Intent data) {
+        super.onActivityResult(code, result, data);
+        if (code != PHOTO || photo == null) return;
+        photo.onReceiveValue(result == RESULT_OK && data != null && data.getData() != null ? new Uri[] { data.getData() } : null);
+        photo = null;
     }
 
     /** "End walk" on the notification. The page finishes the walk itself, so its summary is kept. */
