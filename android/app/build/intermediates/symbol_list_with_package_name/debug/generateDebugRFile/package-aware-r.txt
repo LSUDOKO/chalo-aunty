@@ -1,6 +1,0 @@
-app.chaloaunty
-color night
-drawable ic_walk
-drawable icon_front
-mipmap icon
-style App

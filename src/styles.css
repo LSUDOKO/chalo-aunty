@@ -26,6 +26,7 @@ button { cursor: pointer; border: 0; background: none; }
 .alarm { color: #fff; background: linear-gradient(180deg, #db5a40, var(--brick)); box-shadow: 0 0 0 1px rgb(255 190 175 / .4) inset; }
 .go:hover, .soft:hover, .alarm:hover { scale: 1.025; } .go:hover { box-shadow: 0 0 0 1px rgb(255 235 190 / .9) inset, 0 -8px 16px rgb(190 84 10 / .35) inset, 0 14px 60px -6px rgb(249 178 60 / .8); } .go:active, .soft:active, .alarm:active { scale: .97; }
 .go.big { width: 100%; min-height: 64px; font-size: 1.25rem; } .soft.small { min-height: 42px; padding: 0 1.15rem; font-size: .95rem; }
+.go:disabled { background: #5d4d58; color: #fff3df; box-shadow: none; cursor: not-allowed; scale: none; }
 .link { min-height: 44px; padding: 0 .2rem; text-decoration: underline; text-underline-offset: .22em; text-decoration-thickness: 1px; }
 .row { display: flex; flex-wrap: wrap; gap: .8rem; align-items: center; margin-top: 1.6rem; }
 select { min-height: 44px; padding: 0 .9rem; border-radius: 99px; border: 1px solid rgb(255 243 223 / .3); background: rgb(20 12 30 / .7); } option { background: var(--dusk); }

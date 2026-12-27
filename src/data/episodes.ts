@@ -1,3 +1,5 @@
+import type { Lang } from "./languages";
+
 /** One story in seven evenings. The seed is what Aunty knows tonight. What the walker sees, title1 and hook1 onwards, is in words.ts. */
 export const EPISODES = [
   { seed: "The neighbour's daughter Pinky came home in a new red car and sent hot jalebis to every flat. She will not say what she is celebrating. Aunty noticed a second name on the sweet box." },
@@ -11,3 +13,13 @@ export const EPISODES = [
 
 /** The next evening's episode. After the wedding the story starts again, told differently. */
 export const episodeFor = (walks: number): number => walks % EPISODES.length;
+
+/** How the story's names are written in each script. Left to itself the model misspells them, and Bulbul then says them wrong. */
+const NAMES: Record<string, Partial<Record<Lang, string>>> = {
+  Pinky: { "hi-IN": "पिंकी", "bn-IN": "পিঙ্কি", "ta-IN": "பிங்கி", "te-IN": "పింకీ", "kn-IN": "ಪಿಂಕಿ", "ml-IN": "പിങ്കി", "mr-IN": "पिंकी", "gu-IN": "પિંકી", "pa-IN": "ਪਿੰਕੀ", "od-IN": "ପିଙ୍କି" },
+  Rao: { "hi-IN": "राव", "bn-IN": "রাও", "ta-IN": "ராவ்", "te-IN": "రావు", "kn-IN": "ರಾವ್", "ml-IN": "റാവു", "mr-IN": "राव", "gu-IN": "રાવ", "pa-IN": "ਰਾਓ", "od-IN": "ରାଓ" },
+  Fernandes: { "hi-IN": "फ़र्नांडिस", "bn-IN": "ফার্নান্ডেজ", "ta-IN": "பெர்னாண்டஸ்", "te-IN": "ఫెర్నాండెజ్", "kn-IN": "ಫರ್ನಾಂಡಿಸ್", "ml-IN": "ഫെർണാണ്ടസ്", "mr-IN": "फर्नांडिस", "gu-IN": "ફર્નાન્ડિસ", "pa-IN": "ਫਰਨਾਂਡਿਸ", "od-IN": "ଫର୍ଣ୍ଣାଣ୍ଡେଜ" },
+};
+/** Only tonight's names: hearing about Mrs Fernandes on the first evening would give the story away. */
+export const namesTonight = (episode: number, lang: Lang): string[] =>
+  Object.entries(NAMES).flatMap(([name, written]) => (written[lang] && EPISODES[episode]!.seed.includes(name) ? [`${name} is ${written[lang]}`] : []));
