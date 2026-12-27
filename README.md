@@ -43,6 +43,7 @@ No watch, no strap, no heart rate sensor. She speaks Hindi, English, Bengali, Ta
 - **She reads the doctor's note.** Take a photo. The words about walking are shown exactly as written, and the time is set only when you press the button. If the note says to rest, the start button is locked until you remove the note.
 - **English under her words**, for family who do not speak her language. It is one switch.
 - **A voice note for the family.** After a walk she records a short message in your language about how long you walked. You hear it first, then share it on WhatsApp or anywhere else. The words are fixed and only the numbers change, so the note never claims more than what happened.
+- **A report for your doctor.** The note sets a daily goal, and the week can go back to the doctor: days walked, minutes each day, days the goal was reached, and how the breath checks went. It is plain English text made on the phone from saved walks ([`src/engine/report.ts`](src/engine/report.ts)). Nothing is sent until you share it, and it says it is not a medical measurement.
 - **An evening reminder**, at about the time you choose, in the Android app.
 - **Buttons in your language.** Every walking screen comes in all eleven languages. Pick a language beside "Aunty speaks".
 
