@@ -91,10 +91,19 @@ const runs = {
     const p = await page("language", phone); await p.locator(".hero select").selectOption("ta-IN"); await p.locator("[data-go=walk]").click();
     await p.locator("form.card").waitFor(); const title = await p.locator("form.card h1").innerText(); if (!/[\u0b80-\u0bff]/.test(title)) problems.push(`language: the Tamil page says ${title}`);
   },
+  // The sample note is read by Sarvam, and only a press sets the minutes.
+  async doctor() {
+    const p = await page("doctor", phone); await p.goto(`${base}/?app`); const ten = p.getByRole("radio", { name: "10 min" }); await ten.waitFor();
+    await p.locator('.doctor input[type="file"]').setInputFiles("public/example/note.jpg"); await p.locator(".slip blockquote").waitFor({ timeout: 60_000 });
+    if (!/20 min/.test(await p.locator(".slip blockquote").innerText())) problems.push("doctor: the words of the note are missing");
+    if (!(await ten.isChecked())) problems.push("doctor: minutes changed without asking");
+    await p.locator(".slip .go").click(); if (!(await p.getByRole("radio", { name: "20 min" }).isChecked())) problems.push("doctor: 20 minutes not set");
+    await p.waitForTimeout(400); await shot(p, "doctor", true);
+  },
   // Losing the connection two minutes in must not lose the walk.
   async offline() {
     const p = await page("offline", phone);
-    await p.addInitScript(() => { const real = performance.now.bind(performance); let skip = 0; window.jump = (ms) => { skip += ms; }; performance.now = () => real() + skip; const base = JSON.parse(localStorage["chalo-aunty"] ?? "null"); if (!base) localStorage["chalo-aunty"] = JSON.stringify({ lang: "en-IN", own: false, remind: -1, limit: 2.4, turn: 0, consent: true, walks: [], bases: { "en-IN": { index: 0, at: Date.now(), take: { gaps: [], steps: [], coverage: 1, finished: true, seconds: 8 } } } }); });
+    await p.addInitScript(() => { const real = performance.now.bind(performance); let skip = 0; window.jump = (ms) => { skip += ms; }; performance.now = () => real() + skip; const base = JSON.parse(localStorage["chalo-aunty"] ?? "null"); if (!base) localStorage["chalo-aunty"] = JSON.stringify({ lang: "en-IN", own: false, remind: -1, limit: 2.4, english: true, minutes: 10, turn: 0, consent: true, walks: [], bases: { "en-IN": { index: 0, at: Date.now(), take: { gaps: [], steps: [], coverage: 1, finished: true, seconds: 8 } } } }); });
     await p.goto(`${base}/?app`); await p.locator("[data-go=walk]").click(); await p.locator('.session[data-mode="you"]').waitFor({ timeout: 60_000 });
     await p.evaluate(() => window.jump(65_000)); await p.locator('.session[data-mode="quiet"]').waitFor({ timeout: 40_000 }); await p.context().setOffline(true);
     await h1(p, /minutes with Aunty/, 150_000); if ((await p.evaluate(() => JSON.parse(localStorage["chalo-aunty"]).walks.length)) !== 1) problems.push("offline: the walk was lost");
@@ -105,7 +114,7 @@ const runs = {
     const seen = new Set();
     for (const lang of await p.locator("select option").evaluateAll((o) => o.map((x) => x.value))) {
       await p.locator("select").selectOption(lang);
-      const own = p.locator(".settings [role=switch]"); if (await own.count() && !(await own.isChecked())) await own.check();
+      const own = p.locator(".settings [role=switch]").first(); if (await own.count() && !(await own.isChecked())) await own.check();
       seen.add(await p.locator("[data-go=walk]").innerText()); await p.waitForTimeout(150);
       const over = await p.evaluate(() => document.documentElement.scrollWidth - innerWidth); if (over > 0) problems.push(`tonight ${lang}: ${over}px too wide`);
       if (/ta|hi/.test(lang)) await shot(p, `tonight-${lang}`);
