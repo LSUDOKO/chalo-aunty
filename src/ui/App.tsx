@@ -84,7 +84,7 @@ export function App() {
         speak: (mp3) => sound.play(Uint8Array.from(atob(mp3), (c) => c.charCodeAt(0)).buffer),
         record: (k) => sound.record(ENDINGS[k]),
         listen: (wav, s) => listen(wav, lang, s, signal),
-        gossip: (said, before, beat) => gossip({ said, before, beat, episode }, lang, signal),
+        gossip: (said, before, beat) => gossip({ said, before, beat, episode, english: saved.english }, lang, signal),
         wait: (ms) => sound.wait(ms),
         now: () => performance.now(),
         show: setScreen,
@@ -149,8 +149,8 @@ export function App() {
           {view.name === "home" && (installed
             ? <Tonight saved={saved} keep={keep} onForget={() => setSaved(forget())} onPick={pick} onWalk={(minutes) => (saved.consent && baseFor(saved) ? start("walk", minutes) : setView({ name: "ready", kind: "walk", minutes }))} />
             : <Home saved={saved} keep={keep} onPick={pick} />)}
-          {view.name === "ready" && <Ready {...view} saved={saved} onBack={leave} onStart={(m) => { keep({ consent: true }); start(view.kind, m); }} />}
-          {view.name === "session" && <Session kind={view.kind} screen={screen} lang={view.kind === "example" ? "hi-IN" : saved.lang} index={view.kind === "example" ? 0 : view.kind === "walk" ? (baseFor(saved)?.index ?? saved.turn % 3) : saved.turn % 3} checks={checks} endsAt={endsAt} level={level} onLeave={leave} onUnwell={unwell} />}
+          {view.name === "ready" && <Ready {...view} saved={saved} onBack={leave} onStart={(m) => { keep({ consent: true, ...(view.kind === "walk" ? { minutes: m } : {}) }); start(view.kind, m); }} />}
+          {view.name === "session" && <Session kind={view.kind} screen={screen} lang={saved.lang} index={view.kind === "example" ? 0 : view.kind === "walk" ? (baseFor(saved)?.index ?? saved.turn % 3) : saved.turn % 3} checks={checks} endsAt={endsAt} level={level} onLeave={leave} onUnwell={unwell} />}
           {view.name === "result" && <CheckResult {...view} onFelt={(f) => keep({ limit: nudge(saved.limit, f) })} onHome={leave} onAgain={() => start(view.example ? "example" : "test")} onWalk={() => setView({ name: "ready", kind: "walk" })} />}
           {view.name === "walked" && <WalkResult {...view} saved={saved} onHome={leave} />}
           {view.name === "unclear" && <NoReading why={view.why} onHome={leave} onAgain={() => (view.kind === "example" ? start("example") : setView({ name: "ready", kind: view.kind }))} />}

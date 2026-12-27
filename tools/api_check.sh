@@ -18,4 +18,8 @@ want "story knows tonight's episode" true "$(jq '.text|test("cat|marigold|Rao";"
 want "note without a walk" 400 "$(code "${H[@]}" -X POST "$B/api/note?lang=en-IN" -d '{"minutes":0}')"
 R=$(curl -s -m 60 "${H[@]}" -X POST "$B/api/note?lang=hi-IN" -d '{"minutes":12,"walks":3,"episode":2}'); echo "note: $(jq -r '.text // .error' <<<"$R")"
 want "family note keeps the numbers" true "$(jq '(.text|contains("12")) and (.audio|length) > 5000' <<<"$R")"
+R=$(curl -s -m 60 "${H[@]}" -X POST "$B/api/gossip?lang=ta-IN" -d '{"said":"","before":"","episode":2,"beat":"open","english":true}'); echo "english: $(jq -r '.english // .error' <<<"$R")"
+want "Tamil story comes with its English" true "$(jq '.english|test("cat|marigold|Rao";"i")' <<<"$R")"
+want "a note is a photo" 400 "$(code "${H[@]}" -X POST "$B/api/advice?lang=en-IN" --data-binary @package-lock.json)"
+want "reads the doctor's note" '{"kind":"walk","minutes":20}' "$(curl -s -m 60 "${H[@]}" -X POST "$B/api/advice?lang=hi-IN" --data-binary @public/example/note.jpg | jq -c '{kind,minutes}')"
 exit ${F:-0}

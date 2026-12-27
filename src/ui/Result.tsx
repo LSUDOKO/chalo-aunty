@@ -76,7 +76,7 @@ export function WalkResult({ walk, lang, index, episode, saved, onHome }: { walk
       {walk.last && (
         <section className="cliff">
           <img src={`/art/ep${episode + 1}.webp`} alt="" width="720" height="720" />
-          <div><h2>{episodeWords(say, episode).title}</h2><p lang={lang}>{walk.last}</p><p>{say(episode === EPISODES.length - 1 ? "theEnd" : "toBeContinued")}</p></div>
+          <div><h2>{episodeWords(say, episode).title}</h2><p lang={lang}>{walk.last}</p>{walk.english && <p className="english" lang="en">{walk.english}</p>}<p>{say(episode === EPISODES.length - 1 ? "theEnd" : "toBeContinued")}</p></div>
         </section>
       )}
       <ol className="trail">{walk.checks.map((c, i) => (

@@ -40,6 +40,8 @@ No watch, no strap, no heart rate sensor. She speaks Hindi, English, Bengali, Ta
 ## Why you come back tomorrow
 
 - **Seven evenings, one secret.** Each walk is one episode of a colony mystery. Aunty reacts to what you say, and always stops at the best part.
+- **She reads the doctor's note.** Take a photo. The words about walking are shown exactly as written, and the time is set only when you press the button. If the note says to rest, the start button is locked until you remove the note.
+- **English under her words**, for family who do not speak her language. It is one switch.
 - **A voice note for the family.** After a walk she records a short message in your language about how long you walked. You hear it first, then share it on WhatsApp or anywhere else. The words are fixed and only the numbers change, so the note never claims more than what happened.
 - **An evening reminder**, at about the time you choose, in the Android app.
 - **Buttons in your language.** Every walking screen comes in all eleven languages. Pick a language beside "Aunty speaks".
@@ -49,6 +51,8 @@ No watch, no strap, no heart rate sensor. She speaks Hindi, English, Bengali, Ta
 - **Saaras v4** hears the sentence. Its word timings are the sensor: the app has no other way to know how hard you are working.
 - **Bulbul v4 Flash** is Aunty's voice.
 - **Sarvam 105B** tells the story, answers what you say and picks up where the last walk ended. A reply in the wrong language or script is thrown away and asked for again.
+- **Sarvam 105B** also writes the English lines. We compared it with Mayura and Sarvam Translate on real story lines. It knows the story, so "another name on the box" did not turn into "another person in the box".
+- **Document AI** reads the photo of the doctor's note and returns four fields: the walking advice, the minutes, whether it says to rest, and any warning about movement.
 - **Prism** judges whether off-script talk means you feel unwell, alongside a phrase list in 11 languages. Either one stops the walk and shows 112.
 
 ## How the breath reading works
@@ -74,6 +78,8 @@ The untouched clips come from the same recordings as the resting voice, which ma
 
 These are **computer voices with inserted pauses**. They show that the timing sensor works in every language. They do not show that it reads real people correctly after exercise. That test has not been done yet.
 
+The note reader was tried on four sample notes that we made ourselves, three in English and one partly in Hindi. One of them says bed rest. It has not been tried on a real doctor's handwriting.
+
 ## Limits
 
 - Not a medical device. It guides pace and cannot detect illness.
@@ -84,7 +90,7 @@ These are **computer voices with inserted pauses**. They show that the timing se
 
 ## Privacy
 
-Clips go to Sarvam to be turned into words and timings. Chalo Aunty does not save them. What Sarvam keeps is covered by [Sarvam's own privacy policy](https://www.sarvam.ai/privacy-policy). Walk history and resting timings stay on your device, and one button deletes them.
+Clips go to Sarvam to be turned into words and timings. Chalo Aunty does not save them. A photo of a note is shrunk on your phone first, which also removes the place and time stored inside it. Sarvam's documentation says uploaded documents are kept for 45 days, so the app asks you to cover your name. What Sarvam keeps is covered by [Sarvam's own privacy policy](https://www.sarvam.ai/privacy-policy). Walk history and resting timings stay on your device, and one button deletes them.
 
 ## What came before
 

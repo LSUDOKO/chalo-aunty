@@ -20,7 +20,7 @@ export function Session({ kind, screen, lang, index, checks, endsAt, level, onLe
   const left = Math.max(0, Math.round((endsAt - now) / 1000));
   const { mode, line, text, sentence, take, seconds, note } = screen;
   const said = sentence ? speech[lang].sentences[index]! : line ? speech[lang].lines[line] : text;
-  const english = !sentence && line && lang !== "en-IN" ? speech["en-IN"].lines[line] : null;
+  const english = !sentence && line && lang !== "en-IN" ? speech["en-IN"].lines[line] : screen.english;
   const title: Key = mode === "you" && kind === "example" ? "hearing" : mode === "you" && sentence ? "sayBack" : TITLES[mode];
   const pose = mode === "jacks" ? "faster" : (line && POSES[line]) || "whisper";
   return (
