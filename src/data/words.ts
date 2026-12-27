@@ -102,6 +102,8 @@ export const EN = {
   doctorSet: "Walk {n} minutes",
   doctorDone: "Set to {n} minutes",
   doctorNone: "Aunty found nothing about walking on this photo. Try a sharper one, or choose the minutes yourself.",
+  doctorUnread: "That photo could not be opened. Try another one.",
+  doctorRemove: "Remove this note",
   doctorStop: "The note says to rest. No walk today. Ask your doctor when you can start.",
   title1: "The red car",
   hook1: "Hot jalebis for the whole building, and nobody knows why.",

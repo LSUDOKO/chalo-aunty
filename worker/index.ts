@@ -156,7 +156,7 @@ async function gossip(req: Request, env: Env, _url: URL, lang: Lang) {
   let text = await write(env, messages, 0.8);
   if (!inTongue(text, lang)) text = await write(env, messages, 0.3);
   if (!inTongue(text, lang)) throw new Refusal(502, "Aunty lost her words. Try again.");
-  const [audio, english] = await Promise.all([speak(env, text, lang), b?.english === true && lang !== "en-IN" ? meaning(env, text, episode) : null]);
+  const [audio, english] = await Promise.all([speak(env, text, lang), b?.english === true && lang !== "en-IN" ? Promise.race([meaning(env, text, episode), new Promise<null>((r) => setTimeout(r, 5000, null))]) : null]);
   return { text, audio, english };
 }
 

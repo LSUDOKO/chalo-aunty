@@ -4,6 +4,7 @@ import { episodeWords, useSay } from "../data/words";
 import { pocket } from "../pocket";
 import type { Saved } from "../store";
 import type { Kind } from "./App";
+import { useState } from "react";
 import { DoctorNote } from "./DoctorNote";
 import { Week } from "./Week";
 
@@ -22,6 +23,7 @@ export const Minutes = ({ value, onChange }: { value: number; onChange(m: number
 export function Tonight({ saved, keep, onWalk, onPick, onForget }: { saved: Saved; keep(p: Partial<Saved>): void; onWalk(minutes: number): void; onPick(k: Kind): void; onForget(): void }) {
   const say = useSay(), n = episodeFor(saved.walks.length), ep = episodeWords(say, n);
   const minutes = saved.minutes, setMinutes = (m: number) => keep({ minutes: m });
+  const [rest, setRest] = useState(false);
   const remind = (m: number) => { keep({ remind: m }); pocket?.remind(m); };
   return (
     <div className="tonight">
@@ -34,9 +36,9 @@ export function Tonight({ saved, keep, onWalk, onPick, onForget }: { saved: Save
         </div>
       </section>
       <Minutes value={minutes} onChange={setMinutes} />
-      <button className="go big" data-go="walk" onClick={() => onWalk(minutes)}>{say("start")}</button>
+      <button className="go big" data-go="walk" disabled={rest} onClick={() => onWalk(minutes)}>{say("start")}</button>
       <p className="hint">{say("feelWell")}</p>
-      <DoctorNote lang={saved.lang} onMinutes={setMinutes} />
+      <DoctorNote lang={saved.lang} onMinutes={setMinutes} onRest={setRest} />
       <Week saved={saved} />
       <section className="settings">
         <label><span>{say("auntySpeaks")}</span>
