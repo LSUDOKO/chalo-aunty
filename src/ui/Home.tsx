@@ -4,10 +4,11 @@ import { useLayoutEffect, useRef, useState } from "react";
 import { EPISODES } from "../data/episodes";
 import { VOICES, type Lang } from "../data/languages";
 import { DoctorNote } from "./DoctorNote";
+import { weekReport } from "../engine/report";
 import { episodeWords, sayIn, Words } from "../data/words";
 import speech from "../data/speech.json";
 import type { Break } from "../engine/breath";
-import type { Saved } from "../store";
+import type { PastWalk, Saved } from "../store";
 import type { Kind } from "./App";
 import { calm, Sentence } from "./Sentence";
 import { Week } from "./Week";
@@ -38,6 +39,10 @@ const INSIDE = [
 ];
 const EVENINGS = EPISODES.map((_, i) => episodeWords(sayIn("en-IN"), i));
 const APK = "https://github.com/LSUDOKO/chalo-aunty/releases/latest/download/chalo-aunty.apk";
+
+/** What the report looks like, for a visitor who has not walked yet. */
+const sampleWeek = () => weekReport(([[0, 20, ["right", "right", "hard"]], [1, 22, ["right", "easy"]], [3, 12, ["right", null]], [4, 20, ["right", "right"]], [6, 21, ["easy", "right"]]] as const)
+  .map(([ago, minutes, zones]): PastWalk => ({ at: Date.now() - ago * 86_400_000, lang: "en-IN", seconds: minutes * 60, right: 0, last: "", zones: [...zones] })), 20).text;
 
 export function Home({ saved, keep, onPick }: { saved: Saved; keep(p: Partial<Saved>): void; onPick(k: Kind): void }) {
   const root = useRef<HTMLDivElement>(null), touched = useRef(false);
@@ -149,6 +154,11 @@ export function Home({ saved, keep, onPick }: { saved: Saved; keep(p: Partial<Sa
           <h2>She can read the doctor's note</h2>
           <p>Take a photo. Aunty finds the words about walking, shows them to you exactly as written, and sets the time when you agree. If the note says rest, there is no walk.</p>
           <Words value={sayIn("en-IN")}><DoctorNote lang={saved.lang} onMinutes={(m) => keep({ minutes: m, goal: m })} /></Words>
+          <details className="report">
+            <summary>And the week goes back to the doctor</summary>
+            <p className="hint">A sample week. Yours appears under "This week" after your first walk, and leaves the phone only when you share it.</p>
+            <pre>{sampleWeek()}</pre>
+          </details>
         </div>
       </section>
 
