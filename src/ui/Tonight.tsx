@@ -38,7 +38,7 @@ export function Tonight({ saved, keep, onWalk, onPick, onForget }: { saved: Save
       <Minutes value={minutes} onChange={setMinutes} />
       <button className="go big" data-go="walk" disabled={rest} onClick={() => onWalk(minutes)}>{say("start")}</button>
       <p className="hint">{say("feelWell")}</p>
-      <DoctorNote lang={saved.lang} onMinutes={setMinutes} onRest={setRest} />
+      <DoctorNote lang={saved.lang} onMinutes={(m) => keep({ minutes: m, goal: m })} onRest={setRest} />
       <Week saved={saved} />
       <section className="settings">
         <label><span>{say("auntySpeaks")}</span>

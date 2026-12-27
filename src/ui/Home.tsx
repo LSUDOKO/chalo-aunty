@@ -148,7 +148,7 @@ export function Home({ saved, keep, onPick }: { saved: Saved; keep(p: Partial<Sa
         <div className="words">
           <h2>She can read the doctor's note</h2>
           <p>Take a photo. Aunty finds the words about walking, shows them to you exactly as written, and sets the time when you agree. If the note says rest, there is no walk.</p>
-          <Words value={sayIn("en-IN")}><DoctorNote lang={saved.lang} onMinutes={(m) => keep({ minutes: m })} /></Words>
+          <Words value={sayIn("en-IN")}><DoctorNote lang={saved.lang} onMinutes={(m) => keep({ minutes: m, goal: m })} /></Words>
         </div>
       </section>
 
