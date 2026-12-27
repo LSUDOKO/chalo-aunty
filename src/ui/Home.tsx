@@ -3,7 +3,8 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useLayoutEffect, useRef, useState } from "react";
 import { EPISODES } from "../data/episodes";
 import { VOICES, type Lang } from "../data/languages";
-import { episodeWords, sayIn } from "../data/words";
+import { DoctorNote } from "./DoctorNote";
+import { episodeWords, sayIn, Words } from "../data/words";
 import speech from "../data/speech.json";
 import type { Break } from "../engine/breath";
 import type { Saved } from "../store";
@@ -23,6 +24,17 @@ const STEPS = [
   ["Walk", "She opens tonight's episode and chats with you in your language. Talk back, or just listen."],
   ["Say it again", "Every couple of minutes she asks for the sentence. Sarvam times every word."],
   ["Hear your pace", "New pauses mean harder work. She says walk faster, stay here, or slow down."],
+];
+/** One turn of a walk, in order. The two at the end are used when you want them. */
+const INSIDE = [
+  ["You", "Your sentence", "The phone records one sentence, or whatever you feel like telling her."],
+  ["Saaras v4", "Hears every word", "It writes down what you said, with the start and end of each word."],
+  ["Our engine", "Finds the breaths", "It compares the gaps with the same sentence said sitting down."],
+  ["Prism", "Listens for trouble", "It asks one question of your words: is this person unwell? If so, the walk stops."],
+  ["Sarvam 105B", "Tells the story", "It writes her next line from tonight's episode and what you just said."],
+  ["Bulbul v4 Flash", "Speaks", "Her voice answers in your ear, in your language."],
+  ["Sarvam 105B", "Puts it in English", "Her words appear in English too, for family who do not speak her language."],
+  ["Document AI", "Reads the note", "A photo of the doctor's note sets how long you walk."],
 ];
 const EVENINGS = EPISODES.map((_, i) => episodeWords(sayIn("en-IN"), i));
 const APK = "https://github.com/LSUDOKO/chalo-aunty/releases/latest/download/chalo-aunty.apk";
@@ -48,7 +60,18 @@ export function Home({ saved, keep, onPick }: { saved: Saved; keep(p: Partial<Sa
         .from(".hero .lead, .hero .row, .hero .speaks", { y: 22, opacity: 0, duration: 0.6, stagger: 0.09 }, 0.5);
       gsap.to(".hero-art img", { yPercent: 7, ease: "none", scrollTrigger: { trigger: ".hero", start: "top top", end: "bottom top", scrub: true } });
       gsap.from(".steps-line li", { opacity: 0.4, stagger: 0.5, ease: "none", scrollTrigger: { trigger: ".steps-line", start: "top 85%", end: "top 40%", scrub: true } });
-      gsap.from(".phone-frame", { y: 90, rotate: 7, ease: "none", scrollTrigger: { trigger: ".pocket", start: "top bottom", end: "center center", scrub: true } });
+      // Cards lie flat like tiles in the lane and stand up one by one as you reach them.
+      gsap.from(".inside li", { rotateX: -72, y: 110, z: -260, opacity: 0, transformOrigin: "50% 100%", stagger: 0.16, ease: "power2.out", scrollTrigger: { trigger: ".inside ol", start: "top 92%", end: "top 28%", scrub: 0.6 } });
+      gsap.from(".slip-photo", { rotateY: 38, rotateX: 14, x: -80, ease: "none", scrollTrigger: { trigger: ".note-demo", start: "top bottom", end: "center center", scrub: 0.6 } });
+      gsap.from(".story li", { rotateY: -48, x: 140, opacity: 0.2, transformOrigin: "0% 50%", stagger: 0.08, ease: "power2.out", scrollTrigger: { trigger: ".story ol", start: "top 92%", end: "top 45%", scrub: 0.6 } });
+      gsap.fromTo(".phone-frame", { y: 110, rotateY: -42, rotateX: 16 }, { y: 0, rotateY: 14, rotateX: 4, ease: "none", scrollTrigger: { trigger: ".pocket", start: "top bottom", end: "bottom 80%", scrub: 0.6 } });
+      // The lane has depth: Aunty, the lights and the words move by different amounts under the pointer.
+      if (matchMedia("(hover: hover)").matches) {
+        const layers = ([[".hero-aunty", -26], [".hero-art img", 14], [".hero h1", 8]] as const).map(([el, by]) => ({ by, x: gsap.quickTo(el, "x", { duration: 0.9, ease: "power3" }) }));
+        const phone = gsap.quickTo(".phone-frame", "rotate", { duration: 0.9, ease: "power3" });
+        const move = (e: PointerEvent) => { const at = e.clientX / innerWidth - 0.5; layers.forEach((l) => l.x(at * l.by)); phone(at * 6); };
+        addEventListener("pointermove", move); return () => removeEventListener("pointermove", move);
+      }
     }, root);
     return () => ctx.revert();
   }, []);
@@ -57,7 +80,7 @@ export function Home({ saved, keep, onPick }: { saved: Saved; keep(p: Partial<Sa
     <div ref={root} className="site" lang="en">
       <header className="nav">
         <a className="mark" href="#top"><img src="/icon.svg" alt="" width="30" height="30" />chalo aunty</a>
-        <nav><a href="#how">How it works</a><a href="#story">The story</a><a href="#proof">What we know</a><a href="https://github.com/LSUDOKO/chalo-aunty">GitHub</a></nav>
+        <nav><a href="#how">How it works</a><a href="#inside">Inside</a><a href="#story">The story</a><a href="#proof">What we know</a><a href="https://github.com/LSUDOKO/chalo-aunty">GitHub</a></nav>
         <a className="soft small" href="#app">Get the app</a>
       </header>
 
@@ -115,6 +138,20 @@ export function Home({ saved, keep, onPick }: { saved: Saved; keep(p: Partial<Sa
         <ol className="steps-line">{STEPS.map(([t, d]) => <li key={t}><h3>{t}</h3><p>{d}</p></li>)}</ol>
       </section>
 
+      <section className="inside" id="inside" aria-labelledby="inside-title">
+        <div className="words"><h2 id="inside-title">What happens between two breaths</h2><p>Five Sarvam models and one small engine of our own.</p></div>
+        <ol>{INSIDE.map(([who, what, how], i) => <li key={what} data-own={who === "Our engine" || who === "You" || undefined} data-extra={i > 5 || undefined}><b>{who}</b><h3>{what}</h3><p>{how}</p></li>)}</ol>
+      </section>
+
+      <section className="note-demo" id="note">
+        <div className="slip-photo"><img src="/example/note.jpg" alt="A sample clinic note in blue handwriting that says to walk 20 minutes after dinner and avoid stairs" width="1200" height="800" loading="lazy" /></div>
+        <div className="words">
+          <h2>She can read the doctor's note</h2>
+          <p>Take a photo. Aunty finds the words about walking, shows them to you exactly as written, and sets the time when you agree. If the note says rest, there is no walk.</p>
+          <Words value={sayIn("en-IN")}><DoctorNote lang={saved.lang} onMinutes={(m) => keep({ minutes: m })} /></Words>
+        </div>
+      </section>
+
       <section className="story" id="story">
         <div className="words"><h2>Seven evenings, one secret</h2><p>Someone in the colony is hiding something. Each walk is one episode, and Aunty always stops at the best part. You find out tomorrow, if you come.</p></div>
         <ol tabIndex={0} aria-label="The seven episodes">{EVENINGS.map((e, i) => <li key={e.title}><img src={`/art/ep${i + 1}.webp`} alt="" width="720" height="720" loading="lazy" /><h3>{e.title}</h3><p>{e.hook}</p></li>)}</ol>
@@ -140,11 +177,11 @@ export function Home({ saved, keep, onPick }: { saved: Saved; keep(p: Partial<Sa
         <div className="notes">
           <div><h3>Where the idea comes from</h3><p>The talk test: if you can talk but not sing, the effort is moderate. If you manage only a few words before a breath, <a href="https://www.cdc.gov/physical-activity-basics/measuring/index.html">it is vigorous</a>. Aunty is inspired by it. She is not a clinical version of it.</p></div>
           <div><h3>What she cannot do</h3><p>She is not a medical device and cannot find illness. She hears pauses, not lungs, so a forgotten word, wind or traffic can fool her. If you have a heart or lung condition, ask your doctor first.</p></div>
-          <div><h3>What happens to your voice</h3><p>Each clip goes to Sarvam to be turned into words and times. Chalo Aunty does not keep the recording. Your walks stay on your phone.</p></div>
+          <div><h3>What happens to your voice</h3><p>Each clip goes to Sarvam to be turned into words and times. Chalo Aunty does not keep the recording or the photo. Sarvam may keep a photo of a note for up to 45 days. Your walks stay on your phone.</p></div>
         </div>
       </section>
 
-      <footer><span className="mark">chalo aunty</span><span>Built on Sarvam: Saaras hears, Bulbul speaks, Sarvam 105B gossips, Prism listens for trouble.</span></footer>
+      <footer><span className="mark">chalo aunty</span><span>Built on Sarvam: Saaras hears, Bulbul speaks, Sarvam 105B gossips, Prism listens for trouble, Document AI reads.</span></footer>
     </div>
   );
 }
