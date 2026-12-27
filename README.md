@@ -51,7 +51,7 @@ No watch, no strap, no heart rate sensor. She speaks Hindi, English, Bengali, Ta
 - **Saaras v4** hears the sentence. Its word timings are the sensor: the app has no other way to know how hard you are working.
 - **Bulbul v4 Flash** is Aunty's voice.
 - **Sarvam 105B** tells the story, answers what you say and picks up where the last walk ended. A reply in the wrong language or script is thrown away and asked for again.
-- **Sarvam 105B** also writes the English lines. We compared it with Mayura and Sarvam Translate on real story lines. It knows the story, so "another name on the box" did not turn into "another person in the box".
+- **Sarvam 105B** also writes the English lines. We compared it with Mayura and Sarvam Translate on real story lines. It gets her words and tonight's names, not the story. When it had the story, it filled the English with events she never mentioned.
 - **Document AI** reads the photo of the doctor's note and returns four fields: the walking advice, the minutes, whether it says to rest, and any warning about movement.
 - **Prism** judges whether off-script talk means you feel unwell, alongside a phrase list in 11 languages. Either one stops the walk and shows 112.
 
