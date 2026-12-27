@@ -1,12 +1,12 @@
 import { baseline, compare, readTake, usable, type Reading, type Take, type Word, type Zone } from "./engine/breath";
 
 export type Heard = { transcript: string; words: Word[]; danger: boolean };
-export type Gossip = { danger: true } | { danger?: false; text: string; audio: string };
+export type Gossip = { danger: true } | { danger?: false; text: string; audio: string; /** The meaning, when asked for. */ english?: string | null };
 /** Where we are in tonight's episode. */
 export type Beat = "open" | "middle" | "cliff";
 export type Line = "greet" | "rest" | "again" | "jacks" | "easy" | "enough" | "right" | "hard" | "unclear" | "stop" | "done";
 export type Mode = "aunty" | "you" | "thinking" | "quiet" | "jacks";
-export type Screen = { mode: Mode; line?: Line; text?: string; sentence?: boolean; take?: number; seconds?: number; note?: string };
+export type Screen = { mode: Mode; line?: Line; text?: string; english?: string | null; sentence?: boolean; take?: number; seconds?: number; note?: string };
 
 /** Everything that touches the world, so the walk itself can be tested without a mic or a network. */
 export type Io = {
@@ -21,7 +21,7 @@ export type Io = {
 };
 export type Plan = { index: number; sentence: string; limit: number };
 export type Check = { at: number; reading: Reading | null };
-export type Walk = { seconds: number; checks: Check[]; right: number; last: string };
+export type Walk = { seconds: number; checks: Check[]; right: number; last: string; english?: string | null };
 
 /** The walker said something worrying. Everything stops. */
 export class Danger extends Error {}
@@ -101,8 +101,8 @@ export async function minuteTest(io: Io, plan: Plan): Promise<{ base: Take; read
 export async function walk(io: Io, plan: Plan, base: Take, minutes: number, before: string, onProgress: (soFar: Walk) => void): Promise<Walk> {
   const start = io.now(), end = start + minutes * 60_000;
   const checks: Check[] = [];
-  let last = before, said = "", beat: Beat = "open", failures = 0, nextCheck = start + FIRST_CHECK;
-  const soFar = (): Walk => ({ seconds: (io.now() - start) / 1000, checks: [...checks], right: timeIn("right", checks), last });
+  let last = before, english: string | null | undefined, said = "", beat: Beat = "open", failures = 0, nextCheck = start + FIRST_CHECK;
+  const soFar = (): Walk => ({ seconds: (io.now() - start) / 1000, checks: [...checks], right: timeIn("right", checks), last, english });
   io.show({ mode: "aunty", line: "greet" });
   await io.play("greet");
   while (io.now() < end) {
@@ -117,7 +117,8 @@ export async function walk(io: Io, plan: Plan, base: Take, minutes: number, befo
         const g = await io.gossip(said, last, beat);
         if (g.danger) throw new Danger();
         last = g.text;
-        io.show({ mode: "aunty", text: g.text });
+        english = g.english;
+        io.show({ mode: "aunty", text: g.text, english });
         await io.speak(g.audio);
         if (beat === "cliff") { // leave it hanging, and walk the last few steps in peace
           io.show({ mode: "quiet" });
