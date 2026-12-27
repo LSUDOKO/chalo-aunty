@@ -1,7 +1,0 @@
-R_DEF: Internal format may change without notice
-local
-color night
-drawable ic_walk
-drawable icon_front
-mipmap icon
-style App

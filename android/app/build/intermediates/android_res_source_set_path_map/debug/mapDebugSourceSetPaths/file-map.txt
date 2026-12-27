@@ -1,8 +1,0 @@
-app.chaloaunty.app-pngs-0 /home/arpit/Desktop/chalo-aunty/android/app/build/generated/res/pngs/debug
-app.chaloaunty.app-updated_navigation_xml-1 /home/arpit/Desktop/chalo-aunty/android/app/build/generated/updated_navigation_xml/debug
-app.chaloaunty.app-packageDebugResources-2 /home/arpit/Desktop/chalo-aunty/android/app/build/intermediates/incremental/debug/packageDebugResources/merged.dir
-app.chaloaunty.app-packageDebugResources-3 /home/arpit/Desktop/chalo-aunty/android/app/build/intermediates/incremental/debug/packageDebugResources/stripped.dir
-app.chaloaunty.app-debug-4 /home/arpit/Desktop/chalo-aunty/android/app/build/intermediates/merged_res/debug/mergeDebugResources
-app.chaloaunty.app-debug-5 /home/arpit/Desktop/chalo-aunty/android/app/src/debug/res
-app.chaloaunty.app-main-6 /home/arpit/Desktop/chalo-aunty/android/app/src/main/res
-gradleHome-0 /home/arpit/.gradle
