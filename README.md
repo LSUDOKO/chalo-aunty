@@ -72,11 +72,13 @@ The limit starts at the same place for everyone, about two and a half breaks in 
 
 On Android, [the app](https://github.com/LSUDOKO/chalo-aunty/releases/latest/download/chalo-aunty.apk) keeps her walking with you when the screen is off.
 
+<img src="docs/film/pocket.webp" alt="Lock the phone, put it in your pocket, and she keeps talking" width="100%">
+
 <img src="docs/home.webp" alt="Home page: the words chalo aunty beside a torn paper edge, with Aunty beckoning from a lane at night" width="100%">
 
 ## A walk with Aunty
 
-Every screen below is the real app.
+Every phone screen here is the real app.
 
 <table>
 <tr>
@@ -168,7 +170,7 @@ Three things we learned while building on them:
 The whole engine is one file with no model in it: [`src/engine/breath.ts`](src/engine/breath.ts). It runs on the phone.
 
 ```mermaid
-flowchart LR
+flowchart TD
   A[You repeat the sentence] --> B[Saaras: a time for every word]
   B --> C[Match the words to the sentence]
   C --> D[Compare gaps with your resting voice]
