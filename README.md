@@ -4,6 +4,8 @@
 
 **Try it: https://chalo-aunty.adoranto737.workers.dev**
 
+**Watch the film (3:38): https://youtu.be/7JyYHxFSc7I**
+
 **On Android: [download the app](https://github.com/LSUDOKO/chalo-aunty/releases/latest/download/chalo-aunty.apk)**, so she keeps walking with you when the screen is off.
 
 ![Home page: the words chalo aunty beside a torn paper edge, with Aunty beckoning from a lane at night](docs/home.webp)
